@@ -81,7 +81,7 @@ export default function InvitationsList({ onInvitationAccepted }: Props) {
     }
 
     return (
-        <div>
+        <div className={styles.listStack}>
             {invitations.map(invitation => (
                 <InvitationCard
                     key={invitation.id}

@@ -74,23 +74,23 @@ export default function TeamStatus({
 
   return (
     <div className={styles.container}>
-      {error && <div className={styles.error}>{error}</div>}
+      {error && <div role="alert" className={styles.error}>{error}</div>}
 
-      {(members as User[])
-        .map((member) => {
-          const leaderId = getUserId(team.leaderId);
-          const isMemberLeader = member.id === leaderId;
-          const canRemove = isLeader && team.status === 'OPEN' && !isMemberLeader;
+      {(members as User[]).map((member) => {
+        const leaderId = getUserId(team.leaderId);
+        const isMemberLeader = member.id === leaderId;
+        const canRemove = isLeader && team.status === "OPEN" && !isMemberLeader;
 
-          return (
-            <div key={member.id} className={styles.memberCard}>
-              <div className={styles.memberInfo}>
-                <div className={styles.details}>
-                  <span className={styles.name}>{member.fullName}</span>
-                  <span className={styles.email}>{member.email}</span>
-                </div>
+        return (
+          <div key={member.id} className={styles.memberCard}>
+            <div className={styles.memberInfo}>
+              <div className={styles.details}>
+                <span className={styles.name}>{member.fullName}</span>
+                <span className={styles.email}>{member.email}</span>
               </div>
+            </div>
 
+            {(isMemberLeader || canRemove) && (
               <div className={styles.actions}>
                 {isMemberLeader && (
                   <span className={styles.leaderBadge}>Leader</span>
@@ -98,6 +98,7 @@ export default function TeamStatus({
 
                 {canRemove && (
                   <button
+                    type="button"
                     onClick={() =>
                       handleRemoveMember(member.id, member.fullName)
                     }
@@ -108,68 +109,46 @@ export default function TeamStatus({
                   </button>
                 )}
               </div>
-            </div>
-          );
-        })}
+            )}
+          </div>
+        );
+      })}
 
       {/* Pending Invitations */}
       {invitations &&
-        invitations.map((invite) => (
-          <div
-            key={invite.id || invite._id}
-            className={`${styles.memberCard}`}
-            style={{ opacity: 0.7, borderStyle: "dashed" }}
-          >
-            <div className={styles.memberInfo}>
-              <div className={styles.details}>
-                <span className={styles.name}>{invite.email}</span>
-                <span className={styles.email}>Invitation Sent</span>
+        invitations.map((invite) => {
+          const inviteId = invite.id || invite._id || "";
+          return (
+            <div
+              key={inviteId || invite.email}
+              className={`${styles.memberCard} ${styles.pendingCard}`}
+            >
+              <div className={styles.memberInfo}>
+                <div className={styles.details}>
+                  <span className={styles.name}>{invite.email}</span>
+                  <span className={styles.email}>Invitation Sent</span>
+                </div>
+              </div>
+
+              <div className={styles.actions}>
+                <span className={styles.pendingBadge}>Pending</span>
+
+                {isLeader && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleCancelInvitation(inviteId, invite.email || "")
+                    }
+                    disabled={!!removingId}
+                    className={styles.removeButton}
+                  >
+                    {removingId === inviteId ? "Removing..." : "Remove"}
+                  </button>
+                )}
               </div>
             </div>
-
-            <div className={styles.actions}>
-              <span
-                className={styles.pendingBadge}
-                style={{
-                  backgroundColor: "#e5e7eb",
-                  color: "#6b7280",
-                  fontSize: "0.75rem",
-                  padding: "0.125rem 0.5rem",
-                  borderRadius: "9999px",
-                  fontWeight: 600,
-                  fontFamily: "var(--font-gaegu)",
-                  marginRight: "0.5rem",
-                  position: "relative",
-                }}
-              >
-                Pending
-              </span>
-
-              {isLeader && (
-                <button
-                  onClick={() =>
-                    handleCancelInvitation(
-                      invite.id || invite._id || "",
-                      invite.email || "",
-                    )
-                  }
-                  disabled={!!removingId}
-                  className={styles.removeButton}
-                  style={{
-                    padding: "0.25rem 0.75rem",
-                    fontSize: "0.75rem",
-                    position: "relative",
-                    right: "auto",
-                  }}
-                >
-                  {removingId === (invite.id || invite._id)
-                    ? "Removing..."
-                    : "Remove"}
-                </button>
-              )}
-            </div>
-          </div>
-        ))}
+          );
+        })}
     </div>
   );
 }
