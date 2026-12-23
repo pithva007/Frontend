@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { isMissionControlRoute } from "@/lib/utils/routes";
 import styles from "./CursorTrail.module.css";
 
 interface Point {
@@ -11,7 +12,8 @@ interface Point {
 }
 
 export default function CursorTrail() {
-    const enabled = usePathname() !== "/dashboard/submission";
+    const pathname = usePathname();
+    const enabled = pathname !== "/dashboard/submission" && !isMissionControlRoute(pathname);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const pointsRef = useRef<Point[]>([]);
     const animationFrameRef = useRef<number | undefined>(undefined);

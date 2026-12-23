@@ -7,6 +7,7 @@ import { NavItem } from "@/types";
 import { useAuthStore } from "@/lib/stores/authStore";
 import { reloadSession, TOKEN_KEY } from "@/lib/auth/token";
 import { MENTORS_SECTION_ENABLED } from "@/lib/config/mentors";
+import { isMissionControlRoute } from "@/lib/utils/routes";
 
 const baseNavItems: NavItem[] = [
   //{ label: 'TRACKS', href: '/tracks' },
@@ -66,6 +67,10 @@ export default function Header() {
   const toggleMobileMenu = () => {
     setMobileMenuOpen(!mobileMenuOpen);
   };
+
+  if (isMissionControlRoute(pathname)) {
+    return null;
+  }
 
   return (
     <header className={styles.header}>
