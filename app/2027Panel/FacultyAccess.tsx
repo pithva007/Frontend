@@ -192,14 +192,14 @@ export default function FacultyAccess() {
         busy={busy}
         error={error}
         refresh={() => refresh()}
-        toggle={(field, open) => {
+        toggle={(field, open, trigger) => {
           const subject = field === "registration" ? "registration" : "submissions";
           const action = open ? "Enable" : "Pause";
           const description = field === "registration"
             ? (open ? "Participants will be able to register." : "Participants will be unable to start or complete registration.")
             : (open ? "Eligible team leaders can act within the scheduled submission windows."
               : "Team leaders will be unable to select tracks or submit projects. Existing receipts remain available.");
-          requestConfirmation({
+          requestConfirmation(trigger, {
             title: `${action} ${subject}?`,
             description,
             confirmLabel: `${action} ${subject}`,

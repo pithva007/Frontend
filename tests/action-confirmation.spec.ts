@@ -106,7 +106,7 @@ test('registration shows boxed field errors and an inline server error without l
     await page.setViewportSize({ width: 320, height: 700 });
     const writes = await seedPage(page, 'pending');
     await page.goto('/register', { waitUntil: 'domcontentloaded' });
-    await page.getByRole('button', { name: /Next/ }).click();
+    await page.getByRole('button', { name: 'Next →', exact: true }).click();
     await expect(page.locator('#fullName')).toBeFocused();
     const error = page.locator('#fullName-error');
     await expect(error).toHaveText('Full name is required');
@@ -117,11 +117,11 @@ test('registration shows boxed field errors and an inline server error without l
     };
     await fill({ fullName: 'Test Participant', phoneNumber: '9876543210' });
     await page.getByRole('button', { name: 'YES', exact: true }).click();
-    await page.getByRole('button', { name: /Next/ }).click();
+    await page.getByRole('button', { name: 'Next →', exact: true }).click();
     await fill({ college: 'Test University', degree: 'B.Tech', branch: 'CSE', graduationYear: '2027' });
-    await page.getByRole('button', { name: /Next/ }).click();
+    await page.getByRole('button', { name: 'Next →', exact: true }).click();
     await fill({ city: 'Ahmedabad', state: 'Gujarat', country: 'India' });
-    await page.getByRole('button', { name: /Next/ }).click();
+    await page.getByRole('button', { name: 'Next →', exact: true }).click();
     await fill({ githubUrl: 'https://github.com/example' });
     await page.getByRole('button', { name: 'Complete Registration' }).click();
     await expect(page.getByRole('alert').filter({ hasText: 'Registration couldn’t be completed' })).toContainText('The registration could not be saved.');

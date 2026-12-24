@@ -11,14 +11,17 @@ interface Action {
   onConfirm: () => void;
 }
 
+type PendingAction = Action & { trigger: HTMLButtonElement };
+
 export function useActionConfirmation(readSession: () => string | null) {
-  const [action, setAction] = useState<Action | null>(null);
+  const [action, setAction] = useState<PendingAction | null>(null);
   const dismissConfirmation = () => setAction(null);
 
-  function requestConfirmation(next: Action) {
+  function requestConfirmation(trigger: HTMLButtonElement, next: Action) {
     const session = readSession();
     setAction({
       ...next,
+      trigger,
       onConfirm: () => {
         if (session && session === readSession()) next.onConfirm();
       },
@@ -33,7 +36,7 @@ export default function ActionConfirmation({
   onClose,
   confirmDisabled = false,
 }: {
-  action: Action | null;
+  action: PendingAction | null;
   onClose: () => void;
   confirmDisabled?: boolean;
 }) {
@@ -41,23 +44,23 @@ export default function ActionConfirmation({
   const cancel = useRef<HTMLButtonElement>(null);
   const titleId = useId();
   const descriptionId = useId();
-  const isOpen = Boolean(action);
+  const trigger = action?.trigger;
 
   useEffect(() => {
     const element = dialog.current;
-    if (!isOpen || !element) return;
+    if (!trigger || !element) return;
 
-    const previouslyFocused = document.activeElement;
+    // A pointer click in WebKit can leave focus on the page body.
     element.showModal();
     cancel.current?.focus();
 
     return () => {
       element.close();
-      if (previouslyFocused instanceof HTMLElement && previouslyFocused.isConnected) {
-        previouslyFocused.focus({ preventScroll: true });
+      if (trigger.isConnected) {
+        trigger.focus({ preventScroll: true });
       }
     };
-  }, [isOpen]);
+  }, [trigger]);
 
   return (
     <dialog

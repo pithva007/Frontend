@@ -89,7 +89,7 @@ export default function TeamStatus({
                 {canRemove && (
                   <button
                     type="button"
-                    onClick={() => requestConfirmation({
+                    onClick={event => requestConfirmation(event.currentTarget, {
                       title: "Remove team member?",
                       description: `${member.fullName} will lose access to this team.`,
                       confirmLabel: "Remove member",
@@ -130,7 +130,7 @@ export default function TeamStatus({
                 {isLeader && (
                   <button
                     type="button"
-                    onClick={() => requestConfirmation({
+                    onClick={event => requestConfirmation(event.currentTarget, {
                       title: "Cancel pending invitation?",
                       description: `The invitation sent to ${invite.email} will no longer be valid.`,
                       confirmLabel: "Cancel invitation",

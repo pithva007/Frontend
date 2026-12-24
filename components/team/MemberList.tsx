@@ -100,7 +100,7 @@ export default function MemberList({ members, leaderId, isUserLeader, canEdit, o
 
                             {isUserLeader && member.id !== leaderId && canEdit && (
                                 <button
-                                    onClick={() => requestConfirmation({
+                                    onClick={event => requestConfirmation(event.currentTarget, {
                                         title: 'Remove team member?',
                                         description: `${member.fullName} will lose access to this team.`,
                                         confirmLabel: 'Remove member',

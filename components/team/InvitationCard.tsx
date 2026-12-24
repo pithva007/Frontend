@@ -70,7 +70,7 @@ export default function InvitationCard({ invitation, onAccept, onReject }: Props
                 </button>
                 <button
                     className={`${styles.button} ${styles.rejectButton}`}
-                    onClick={() => requestConfirmation({
+                    onClick={event => requestConfirmation(event.currentTarget, {
                         title: 'Reject invitation?',
                         description: `You will decline the invitation to join ${teamName}.`,
                         confirmLabel: 'Reject invitation',

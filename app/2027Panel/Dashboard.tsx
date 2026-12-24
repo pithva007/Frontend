@@ -71,7 +71,7 @@ function Switch({
   open: boolean;
   status?: string;
   disabled: boolean;
-  change: () => void;
+  change: (trigger: HTMLButtonElement) => void;
 }) {
   return (
     <button
@@ -80,7 +80,7 @@ function Switch({
       role="switch"
       aria-label={label}
       aria-checked={open}
-      onClick={change}
+      onClick={event => change(event.currentTarget)}
     >
       <span>
         {label}
@@ -183,7 +183,7 @@ export default function Dashboard({
   logout: () => void;
   error: string;
   busy: boolean;
-  toggle: (field: Field, open: boolean) => void;
+  toggle: (field: Field, open: boolean, trigger: HTMLButtonElement) => void;
   refresh: () => void;
 }) {
   const { teams, registrations, controls, faculty } = overview;
@@ -254,14 +254,14 @@ export default function Dashboard({
               label="Registration"
               open={controls.registration}
               disabled={busy || !!error}
-              change={() => toggle("registration", !controls.registration)}
+              change={trigger => toggle("registration", !controls.registration, trigger)}
             />
             <Switch
               label="Submissions"
               open={controls.submissions}
               status={controls.submissions ? "Enabled for scheduled windows" : "Paused"}
               disabled={busy || !!error || (!controls.submissions && !!controls.submissionBlock)}
-              change={() => toggle("submissions", !controls.submissions)}
+              change={trigger => toggle("submissions", !controls.submissions, trigger)}
             />
           </div>
         </header>

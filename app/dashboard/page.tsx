@@ -408,7 +408,7 @@ export default function DashboardPage() {
                                                 {user.isTeamLeader && teamsOpen && (
                                                     <button
                                                         type="button"
-                                                        onClick={() => requestConfirmation({
+                                                        onClick={event => requestConfirmation(event.currentTarget, {
                                                             title: 'Delete team?',
                                                             description: `Deleting ${team.name} permanently disbands the team and removes all members.`,
                                                             confirmLabel: 'Delete team',
