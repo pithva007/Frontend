@@ -2,7 +2,7 @@
 
 import { MAX_TEAM_SIZE, teamCapacity } from '@/lib/config/team';
 import { useEventStatus } from '@/lib/api/useEventStatus';
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/lib/stores/authStore";
 import { getUserProfile } from "@/lib/api/user";
@@ -43,6 +43,10 @@ export default function DashboardPage() {
     const [showRulebook, setShowRulebook] = useState(false);
     const [showTeamGuide, setShowTeamGuide] = useState(false);
     const [isDeletingTeam, setIsDeletingTeam] = useState(false);
+
+    useLayoutEffect(() => {
+        window.scrollTo({ top: 0, behavior: "instant" });
+    }, [currentView]);
 
     useEffect(() => {
         checkAuth();
@@ -306,9 +310,9 @@ export default function DashboardPage() {
                                 <div className={styles.footerZone}>
                                     <button
                                         className={styles.navButton}
-                                        onClick={() =>
-                                            setCurrentView("team")
-                                        }
+                                        onClick={() => {
+                                            setCurrentView("team");
+                                        }}
                                     >
                                         Team Dashboard →
                                     </button>
@@ -357,7 +361,7 @@ export default function DashboardPage() {
                                 {team ? (
                                     <div className={styles.teamBody}>
                                         <div className={styles.teamMeta}>
-                                            <div className={styles.teamMetaItem}>
+                                            <div className={`${styles.teamMetaItem} ${styles.teamMetaNameItem}`}>
                                                 <span className={styles.label}>
                                                     Team Name
                                                 </span>
@@ -383,26 +387,28 @@ export default function DashboardPage() {
                                                     {team.members.length} / {MAX_TEAM_SIZE}{!!capacity?.pending && ` · ${capacity.pending} pending`}
                                                 </span>
                                             </div>
+                                        </div>
 
-                                            {canInvite && !isInviting && (
-                                                <div className={styles.inviteButtonContainer}>
+                                        {((canInvite && !isInviting) || (user.isTeamLeader && teamsOpen)) && (
+                                            <div className={styles.teamActionButtons}>
+                                                {canInvite && !isInviting && (
                                                     <button
+                                                        type="button"
                                                         onClick={() => setIsInviting(true)}
                                                         className={styles.inviteButton}
                                                     >
                                                         Invite Member
                                                     </button>
-                                                </div>
-                                            )}
+                                                )}
 
-                                            {user.isTeamLeader && teamsOpen && (
-                                                <div className={styles.inviteButtonContainer}>
+                                                {user.isTeamLeader && teamsOpen && (
                                                     <button
+                                                        type="button"
                                                         onClick={handleDeleteTeam}
                                                         className={styles.deleteTeamButton}
                                                         disabled={isDeletingTeam}
                                                     >
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                                             <polyline points="3 6 5 6 21 6" />
                                                             <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
                                                             <path d="M10 11v6M14 11v6" />
@@ -410,9 +416,9 @@ export default function DashboardPage() {
                                                         </svg>
                                                         {isDeletingTeam ? 'Deleting...' : 'Delete Team'}
                                                     </button>
-                                                </div>
-                                            )}
-                                        </div>
+                                                )}
+                                            </div>
+                                        )}
 
                                         <div className={styles.teamStatusBox}>
                                             {isInviting && canInvite ? (
@@ -424,67 +430,66 @@ export default function DashboardPage() {
                                                     onCancel={() => setIsInviting(false)}
                                                 />
                                             ) : (
-                                                <TeamStatus
-                                                    team={team}
-                                                    invitations={teamInvitations}
-                                                    isLeader={user.isTeamLeader && teamsOpen}
-                                                    onMemberRemoved={handleMemberRemoved}
-                                                />
+                                                <>
+                                                    <div className={styles.rosterHeader}>
+                                                        <h2 className={styles.sectionHeading}>Team Roster</h2>
+                                                    </div>
+                                                    <TeamStatus
+                                                        team={team}
+                                                        invitations={teamInvitations}
+                                                        isLeader={user.isTeamLeader && teamsOpen}
+                                                        onMemberRemoved={handleMemberRemoved}
+                                                    />
+                                                </>
                                             )}
                                         </div>
                                     </div>
                                 ) : (
-                                    <div className={styles.bodyZone} style={{ alignItems: 'flex-start', paddingTop: '1rem' }}>
-                                        {!status ? <p role="status">{failed ? "Team status unavailable. Please refresh." : "Checking team status…"}</p> : !teamsOpen ? (
-                                            <div className={styles.infoZone} style={{ width: '100%', alignItems: 'center', textAlign: 'center' }}>
-                                                <p style={{ fontSize: '1.1rem', color: '#ef4444', marginBottom: '1rem' }}>
-                                                    Team management is currently locked. No new teams can be created or joined at this time.
-                                                </p>
+                                    <div className={styles.emptyTeamBody}>
+                                        {!status ? (
+                                            <p role="status" className={styles.emptyStateMessage}>
+                                                {failed ? "Team status unavailable. Please refresh." : "Checking team status…"}
+                                            </p>
+                                        ) : !teamsOpen ? (
+                                            <div className={styles.lockedBanner}>
+                                                Team management is currently locked. No new teams can be created or joined at this time.
                                             </div>
                                         ) : (
                                             <>
-                                                <div className={styles.infoZone} style={{ width: '100%', alignItems: 'center' }}>
-                                                    <div className={styles.infoItem} style={{ flexDirection: 'row', gap: '1rem', width: '100%', justifyContent: 'center' }}>
-                                                        <button
-                                                            onClick={() => setTeamAction('create')}
-                                                            className={styles.createTeamButton}
-                                                            style={{
-                                                                marginTop: 0,
-                                                                width: '180px',
-                                                                backgroundColor: teamAction === 'create' ? '#f1f5f9' : 'transparent',
-                                                                color: teamAction === 'create' ? '#1f2937' : '#f1f5f9',
-                                                                border: '2px solid #f1f5f9'
-                                                            }}
-                                                        >
-                                                            Create Team
-                                                        </button>
+                                                <div className={styles.teamModeTabs}>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setTeamAction('create')}
+                                                        className={teamAction === 'create' ? styles.teamModeTabActive : styles.teamModeTab}
+                                                    >
+                                                        Create Team
+                                                    </button>
 
-                                                        <button
-                                                            onClick={() => setTeamAction('join')}
-                                                            className={styles.createTeamButton}
-                                                            style={{
-                                                                marginTop: 0,
-                                                                width: '180px',
-                                                                backgroundColor: teamAction === 'join' ? '#f1f5f9' : 'transparent',
-                                                                color: teamAction === 'join' ? '#1f2937' : '#f1f5f9',
-                                                                border: '2px solid #f1f5f9'
-                                                            }}
-                                                        >
-                                                            Join Team
-                                                        </button>
-                                                    </div>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setTeamAction('join')}
+                                                        className={teamAction === 'join' ? styles.teamModeTabActive : styles.teamModeTab}
+                                                    >
+                                                        Join Team
+                                                    </button>
+                                                </div>
 
-                                                    <div style={{ width: '100%', maxWidth: '500px', marginTop: '2rem' }}>
-                                                        {teamAction === 'create' && (
+                                                <div className={styles.emptyFormWrap}>
+                                                    {teamAction === 'create' && (
+                                                        <>
+                                                            <h2 className={styles.sectionHeading}>Create Team</h2>
                                                             <TeamCreationForm
                                                                 onSuccess={handleTeamCreated}
                                                             />
-                                                        )}
+                                                        </>
+                                                    )}
 
-                                                        {teamAction === 'join' && (
+                                                    {teamAction === 'join' && (
+                                                        <>
+                                                            <h2 className={styles.sectionHeading}>Join Team</h2>
                                                             <InvitationsList onInvitationAccepted={handleInvitationAccepted} />
-                                                        )}
-                                                    </div>
+                                                        </>
+                                                    )}
                                                 </div>
                                             </>
                                         )}
@@ -494,9 +499,9 @@ export default function DashboardPage() {
                                 <div className={styles.footerZone}>
                                     <button
                                         className={styles.navButton}
-                                        onClick={() =>
-                                            setCurrentView("individual")
-                                        }
+                                        onClick={() => {
+                                            setCurrentView("individual");
+                                        }}
                                     >
                                         ← My Profile
                                     </button>

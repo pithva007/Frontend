@@ -7,9 +7,10 @@ import styles from './TeamCreationModal.module.scss';
 interface InviteFormProps {
     onInviteSuccess?: () => void;
     onCancel?: () => void;
+    showTitle?: boolean;
 }
 
-export default function InviteForm({ onInviteSuccess, onCancel }: InviteFormProps) {
+export default function InviteForm({ onInviteSuccess, onCancel, showTitle = true }: InviteFormProps) {
     const [email, setEmail] = useState('');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -40,50 +41,46 @@ export default function InviteForm({ onInviteSuccess, onCancel }: InviteFormProp
 
     return (
         <div className={styles.inlineForm}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
-                <div>
-                    <h2 className={styles.title} style={{ fontSize: '2rem' }}>Invite Team Member</h2>
-                    <p className={styles.subtitle} style={{ fontSize: '1.1rem' }}>
+            <div className={styles.inlineFormHeader}>
+                <div className={styles.inlineFormIntro}>
+                    {showTitle && <h2 className={styles.formHeading}>Invite Team Member</h2>}
+                    <p className={styles.formSubtitle}>
                         Enter the email address of the person you want to invite.
                     </p>
                 </div>
                 {onCancel && (
                     <button
+                        type="button"
                         onClick={onCancel}
-                        style={{
-                            background: 'none',
-                            border: 'none',
-                            fontSize: '2rem',
-                            cursor: 'pointer',
-                            color: '#64748b',
-                            lineHeight: 1,
-                            padding: '0 0.5rem'
-                        }}
+                        aria-label="Close invite form"
+                        className={styles.inlineCloseButton}
+                        disabled={loading}
                     >
                         ×
                     </button>
                 )}
             </div>
 
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={handleSubmit} className={styles.formStack}>
                 {error && (
-                    <div className={styles.errorMessage}>{error}</div>
+                    <div role="alert" className={styles.errorMessage}>{error}</div>
                 )}
 
-                <div className={styles.inputGroup} style={{ gridTemplateColumns: '150px 1fr' }}>
-                    <label className={styles.label}>Email Address</label>
-                    <div className={styles.valueWrapper}>
-                        <input
-                            type="email"
-                            className={styles.input}
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            placeholder="friend@example.com"
-                            required
-                            disabled={loading}
-                            autoFocus
-                        />
-                    </div>
+                <div className={styles.inputGroup}>
+                    <label htmlFor="invite-member-email" className={styles.label}>
+                        Email Address
+                    </label>
+                    <input
+                        id="invite-member-email"
+                        type="email"
+                        className={styles.input}
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="friend@example.com"
+                        required
+                        disabled={loading}
+                        autoFocus={Boolean(onCancel)}
+                    />
                 </div>
 
                 <div className={styles.modalFooter}>

@@ -53,7 +53,7 @@ export default function InvitationCard({ invitation, onAccept, onReject }: Props
         : invitation.invitedBy?.fullName || 'Someone';
 
     return (
-        <div className={styles.invitationCard} style={{ flexWrap: 'wrap' }}>
+        <div className={styles.invitationCard}>
             <div className={styles.details}>
                 <span className={styles.teamName}>{teamName}</span>
                 <span className={styles.inviter}>(from {inviterName})</span>
@@ -77,7 +77,7 @@ export default function InvitationCard({ invitation, onAccept, onReject }: Props
             </div>
 
             {error && (
-                <div className={styles.error}>{error}</div>
+                <div className={styles.error} role="alert">{error}</div>
             )}
         </div>
     );

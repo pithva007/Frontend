@@ -1,140 +1,152 @@
-/* ================= PAGE ================= */
+$dashboard-font: var(--font-nunito), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+/* ================= PAGE SHELL ================= */
 
 .pageContainer {
-  height: 100vh;
-  width: 100vw;
+  min-height: 100vh;
+  width: 100%;
   margin: 0;
-  padding: 0;
+  padding: max(5.5rem, 84px) 1.25rem 2.5rem;
   position: relative;
-  overflow: hidden;
+  overflow-x: hidden;
 
   background-image: url("/bg.svg");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
+  background-attachment: fixed;
 
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
+  font-family: $dashboard-font;
+
+  @media (max-width: 768px) {
+    padding: max(5.75rem, 84px) 0.75rem 1.75rem;
+  }
 }
 
 /* ================= WRAPPER ================= */
 
 .loginWrapper {
-  height: 100%;
   width: 100%;
+  flex: 1;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   z-index: 10;
 }
 
-/* ================= PANEL (DEVICE) ================= */
-
-.mainPanel {
-  height: 120vh;
-  max-height: 920px;
-  aspect-ratio: 1 / 0.85;
-  width: auto;
-
-  background-image: url("/panel.svg");
-  background-size: contain;
-  background-position: center;
-  background-repeat: no-repeat;
-
-  position: relative;
-  overflow: hidden;
-
-  transform: translateY(5%);
-}
-
-/* ================= TEMP PANEL (NEW MOBILE VERSION) ================= */
+/* ================= DASHBOARD PANEL ================= */
 
 .tempMainPanel {
-  background: #0f172a;
-  /* Dark slate blue */
-  border-radius: 16px;
-  border: 3px solid #334155;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+  background: rgba(15, 23, 42, 0.94);
+  backdrop-filter: blur(10px);
+  border-radius: 1rem;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
 
-  width: 95%;
-  max-width: 800px;
-  /* Wider for dashboard content */
-  height: 85vh;
-  max-height: 800px;
-  padding: 2rem;
+  width: 100%;
+  max-width: 860px;
+  height: auto;
+  margin: 0 auto;
+  padding: 1.75rem 2rem;
 
   display: flex;
   flex-direction: column;
-
   position: relative;
-  overflow: hidden;
-
-  animation: slideIn 0.5s ease-out;
+  animation: slideIn 0.35s ease-out;
 
   @media (max-width: 768px) {
-    width: 90%;
-    margin: 0 auto;
-    /* Centered by parent flex */
-    padding: 1.5rem;
-    height: 85vh;
-    max-height: 85vh;
-    overflow-y: auto;
-    min-height: auto;
+    padding: 1.25rem 1rem;
+    border-radius: 0.875rem;
+  }
+
+  @media (max-width: 360px) {
+    padding: 1rem 0.75rem;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #93c5fd;
+    outline-offset: 2px;
   }
 }
 
 @keyframes slideIn {
   from {
     opacity: 0;
-    transform: translateY(20px);
+    transform: translateY(14px);
   }
-
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
 
-/* ================= WHITE SCREEN ================= */
-
 .panelContent {
   width: 100%;
-  height: 100%;
   display: flex;
   flex-direction: column;
-  color: #cbd5e1;
+  color: #e2e8f0;
+  font-family: $dashboard-font;
 }
 
-/* ================= SHARED TYPOGRAPHY ================= */
+/* ================= TYPOGRAPHY HIERARCHY ================= */
 
 .title {
-  font-family: $font-family-base;
-  font-size: 2.8rem;
+  font-family: $dashboard-font;
+  font-size: 2rem;
   font-weight: 700;
-  color: #f1f5f9;
+  line-height: 1.2;
+  color: #f8fafc;
+  margin: 0;
 
   @media (max-width: 768px) {
-    font-size: 2.2rem !important;
-    color: #f1f5f9 !important;
-    margin-bottom: 0.5rem;
-    font-weight: 800 !important;
-    text-align: center;
+    font-size: 1.625rem;
   }
 }
 
 .subtitle {
-  font-family: $font-family-base;
-  font-size: 1.4rem;
+  font-family: $dashboard-font;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.45;
   color: #94a3b8;
+  margin: 0.375rem 0 0;
+}
 
-  @media (max-width: 768px) {
-    font-size: 1.2rem !important;
-    color: #94a3b8 !important;
-    margin-bottom: 1rem;
-    font-weight: 600 !important;
-    text-align: center;
-  }
+.sectionHeading {
+  font-family: $dashboard-font;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #f1f5f9;
+  margin: 0;
+}
+
+.label {
+  font-family: $dashboard-font;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.value {
+  font-family: $dashboard-font;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #f8fafc;
+  text-transform: none;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
 }
 
 /* ================= PROFILE / TEAM BASE ================= */
@@ -142,20 +154,23 @@
 .profileLayout,
 .teamLayout {
   width: 100%;
-  height: 100%;
   display: flex;
   flex-direction: column;
+  gap: 1.25rem;
 }
 
-/* ================= TOP ACTIONS (RULEBOOK, GUIDE) ================= */
+/* ================= TOP ACTIONS ================= */
 
 .topActions {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-bottom: 0.5rem;
-  padding: 0 0.5rem;
+
+  @media (max-width: 640px) {
+    justify-content: stretch;
+  }
 }
 
 .rulebookButton,
@@ -163,34 +178,45 @@
 .submissionButton {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  justify-content: center;
+  gap: 0.375rem;
   background: rgba(255, 255, 255, 0.05);
-  border: 1.5px solid #475569;
-  border-radius: 16px;
-  padding: 0.3rem 0.75rem;
-  font-family: $font-family-base;
-  font-size: 0.8rem;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 0.625rem;
+  padding: 0.5rem 0.875rem;
+  min-height: 2.5rem;
+  font-family: $dashboard-font;
+  font-size: 0.875rem;
   font-weight: 600;
-  color: #cbd5e1;
+  line-height: 1.25;
+  color: #e2e8f0;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
   white-space: nowrap;
 
   &:hover {
-    background: #334155;
-    color: #f1f5f9;
-    border-color: #94a3b8;
+    background: rgba(51, 65, 85, 0.85);
+    color: #ffffff;
+    border-color: rgba(148, 163, 184, 0.65);
+  }
+
+  @media (max-width: 640px) {
+    flex: 1 1 auto;
+    min-height: 44px;
   }
 }
 
 .submissionButton {
-  border-color: #fbb040;
-  color: #f7d18a;
-  background: rgba(251, 176, 64, 0.1);
+  border-color: rgba(251, 176, 64, 0.65);
+  color: #fde68a;
+  background: rgba(251, 176, 64, 0.12);
 
   &:hover {
-    background: rgba(251, 176, 64, 0.18);
-    color: #fff1d0;
+    background: rgba(251, 176, 64, 0.22);
+    color: #fffbeb;
     border-color: #fbb040;
   }
 }
@@ -199,345 +225,306 @@
 
 .headerZone {
   text-align: center;
-  margin-bottom: 0.5rem;
 }
 
-/* ================= BODY (2-COLUMN FLEX) ================= */
+/* ================= PROFILE BODY ================= */
 
 .bodyZone {
-  flex: 1;
-
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 2rem;
-  overflow-y: auto;
-}
 
-/* ================= AVATAR ================= */
+  @media (max-width: 768px) {
+    flex-direction: column;
+    gap: 1.25rem;
+    width: 100%;
+  }
+}
 
 .avatarZone {
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .avatar {
-  width: 190px;
-  height: 190px;
-  border-radius: 14px;
-
+  width: 156px;
+  height: 156px;
+  border-radius: 0.875rem;
   background-color: #0a5ea8;
-  color: white;
-
+  color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
-
-  font-family: $font-family-base;
-  font-size: 7rem;
+  font-family: $dashboard-font;
+  font-size: 4.5rem;
   font-weight: 700;
-}
 
-/* ================= INFO ================= */
+  @media (max-width: 768px) {
+    width: 104px;
+    height: 104px;
+    font-size: 3rem;
+  }
+}
 
 .infoZone {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.625rem;
   align-items: flex-start;
+  min-width: 0;
+  flex: 1;
 
   @media (max-width: 768px) {
-    width: 100% !important;
-    max-width: 100% !important;
-    gap: 0.75rem;
-    overflow: hidden !important;
-    box-sizing: border-box !important;
+    width: 100%;
+    align-items: center;
+    text-align: center;
   }
 }
 
 .infoItem {
   display: flex;
   flex-direction: column;
-
-  @media (max-width: 768px) {
-    width: 100% !important; // Full width to prevent overflow
-    max-width: 100% !important;
-    overflow: hidden !important; // Prevent content from breaking layout
-    box-sizing: border-box !important;
-  }
-}
-
-.label {
-  font-family: $font-family-base;
-  font-size: 1.2rem;
-  color: #cbd5e1;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-
-  @media (max-width: 768px) {
-    font-size: 1rem !important;
-    color: #cbd5e1 !important;
-    font-weight: 600 !important;
-    text-align: center;
-  }
-}
-
-.value {
-  font-family: $font-family-base;
-  font-size: 1.4rem;
-  color: #f1f5f9;
-
-  @media (max-width: 768px) {
-    font-size: 1.2rem !important;
-    color: #f1f5f9 !important;
-    font-weight: 700 !important;
-    word-break: normal !important;
-    overflow-wrap: anywhere !important;
-    hyphens: auto !important;
-    max-width: 100% !important;
-    white-space: normal !important;
-    overflow: hidden !important;
-    text-align: center;
-  }
+  width: 100%;
+  min-width: 0;
 }
 
 /* ================= TEAM DASHBOARD ================= */
 
 .teamBody {
-  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  padding: 0 1rem;
-  overflow-y: auto;
-  /* Allow scrolling content */
+  gap: 1.25rem;
+  width: 100%;
 }
 
 .teamMeta {
-  display: flex;
-  gap: 2rem;
-  justify-content: center;
-  align-items: center;
-  margin-bottom: 1rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 0.75rem;
+
+  @media (max-width: 640px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0.875rem 1rem;
+    gap: 0.875rem 0.75rem;
+  }
+
+  @media (max-width: 340px) {
+    grid-template-columns: 1fr;
+  }
 }
 
 .teamMetaItem {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
+  align-items: flex-start;
+  gap: 0.25rem;
+  min-width: 0;
 
-  @media (max-width: 768px) {
-    min-width: 100px;
-    max-width: 150px; // Prevent overflow
+  .label {
+    white-space: nowrap;
+  }
 
-    .label {
-      font-size: 0.9rem;
-      color: #1f2937; // Darker for better contrast
-      text-align: center;
-    }
-
-    .value {
-      font-size: 1.1rem;
-      color: #1f2937; // Darker for better contrast
-      word-break: break-word;
-      text-align: center;
-    }
+  @media (max-width: 640px) {
+    align-items: flex-start;
+    text-align: left;
   }
 }
 
-.inviteButtonContainer {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: 1rem;
+.teamMetaNameItem {
+  @media (max-width: 640px) {
+    grid-column: 1 / -1;
+  }
 }
 
 .teamActionButtons {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 1rem;
   gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.25rem 0;
+
+  @media (max-width: 640px) {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }
 
+.inviteButton,
 .deleteTeamButton {
-  padding: 0.5rem 1.1rem;
-  background-color: transparent;
-  color: #ef4444;
-  border: 1.5px solid #ef4444;
-  border-radius: 0.5rem;
-  font-family: $font-family-base;
-  font-size: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.125rem;
+  min-height: 2.75rem;
+  border-radius: 0.625rem;
+  font-family: $dashboard-font;
+  font-size: 1rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  line-height: 1.25;
   cursor: pointer;
   transition:
     background-color 0.2s ease,
+    border-color 0.2s ease,
     color 0.2s ease,
     opacity 0.2s ease;
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  @media (max-width: 640px) {
+    width: 100%;
+    min-height: 44px;
+  }
+}
+
+.inviteButton {
+  background-color: #2563eb;
+  color: #ffffff;
+  border: 1px solid #3b82f6;
+  margin-right: auto;
+
+  &:hover:not(:disabled) {
+    background-color: #1d4ed8;
+    border-color: #60a5fa;
+  }
+
+  @media (max-width: 640px) {
+    margin-right: 0;
+  }
+}
+
+.deleteTeamButton {
+  background-color: rgba(239, 68, 68, 0.08);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  margin-left: auto;
 
   svg {
     flex-shrink: 0;
   }
 
   &:hover:not(:disabled) {
-    background-color: #ef4444;
-    color: white;
+    background-color: #dc2626;
+    border-color: #ef4444;
+    color: #ffffff;
   }
 
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  @media (max-width: 768px) {
-    width: 100%;
-    justify-content: center;
-    padding: 0.75rem 1rem;
-    font-size: 1rem;
-    min-height: 48px;
+  @media (max-width: 640px) {
+    margin-left: 0;
   }
 }
 
-.inviteButton {
-  padding: 0.5rem 1rem;
-  background-color: #2563eb;
-  color: white;
-  border-radius: 0.5rem;
-  font-family: $font-family-base;
-  font-size: 1.125rem;
-  box-shadow:
-    0 4px 6px -1px rgba(0, 0, 0, 0.1),
-    0 2px 4px -1px rgba(0, 0, 0, 0.06);
+.rosterHeader {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  transition: background-color 0.2s;
-  border: none;
-  cursor: pointer;
-
-  &:hover {
-    background-color: #1d4ed8;
-  }
-
-  @media (max-width: 768px) {
-    width: 100%;
-    max-width: 100%;
-    justify-content: center;
-    padding: 0.75rem 1rem;
-    font-size: 1rem;
-    min-height: 48px;
-    background-color: #1f2937;
-    color: #f1f5f9;
-    box-sizing: border-box;
-
-    &:hover {
-      background-color: #374151;
-    }
-  }
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
 }
 
 .teamStatusBox {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
   width: 100%;
 }
 
-.emptyState {
+/* ================= EMPTY TEAM / CREATE & JOIN VIEW ================= */
+
+.emptyTeamBody {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  flex: 1;
   width: 100%;
-  padding: 1rem;
+  gap: 1.5rem;
+  padding-top: 0.25rem;
 }
 
-.emptyStateContent {
+.emptyStateMessage {
+  font-family: $dashboard-font;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.5;
+  color: #cbd5e1;
   text-align: center;
-  margin-bottom: 2rem;
+  margin: 0.5rem 0;
 }
 
-.createTeamButton {
-  padding: 0.5rem 1rem;
-  background-color: #f1f5f9;
-  color: #0f172a;
+.lockedBanner {
+  width: 100%;
+  padding: 1rem 1.25rem;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.35);
   border-radius: 0.75rem;
-  font-family: $font-family-base;
+  color: #fca5a5;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.teamModeTabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 400px;
+
+  @media (max-width: 340px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.teamModeTab,
+.teamModeTabActive {
+  min-height: 44px;
+  padding: 0.625rem 1rem;
+  border-radius: 0.625rem;
+  font-family: $dashboard-font;
   font-size: 1rem;
-  box-shadow:
-    0 10px 15px -3px rgba(0, 0, 0, 0.1),
-    0 4px 6px -2px rgba(0, 0, 0, 0.05);
-  border: 2px solid #f1f5f9;
-  transition: all 0.2s;
+  font-weight: 600;
+  line-height: 1.25;
   cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.teamModeTab {
+  background: rgba(255, 255, 255, 0.04);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.35);
 
   &:hover {
-    background-color: #e2e8f0;
-    border-color: #e2e8f0;
-  }
-
-  @media (max-width: 768px) {
-    width: 100%;
-    max-width: 100%;
-    padding: 0.75rem 1rem;
-    min-height: 48px;
-    font-size: 1rem;
-    box-sizing: border-box;
+    background: rgba(255, 255, 255, 0.1);
+    color: #f8fafc;
   }
 }
 
-.joinSection {
+.teamModeTabActive {
+  background: #f1f5f9;
+  color: #0f172a;
+  border: 1px solid #f8fafc;
+}
+
+.emptyFormWrap {
   width: 100%;
-  max-width: 28rem;
+  max-width: 540px;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
-}
-
-.joinDivider {
-  border-top: 2px dashed #d1d5db;
-  margin: 1.5rem 0;
-  position: relative;
-  width: 100%;
-}
-
-.joinDividerText {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background-color: #fdfbf6;
-  /* Match panel background if possible, or close enough */
-  padding: 0 1rem;
-  color: #6b7280;
-  font-family: $font-family-base;
-  font-size: 1.125rem;
-  white-space: nowrap;
-}
-
-/* ================= CUSTOM SCROLLBAR ================= */
-
-.tempMainPanel,
-.bodyZone,
-.teamBody {
-  &::-webkit-scrollbar {
-    width: 6px;
-  }
-  &::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  &::-webkit-scrollbar-thumb {
-    background-color: #334155;
-    border-radius: 10px;
-  }
-  &::-webkit-scrollbar-thumb:hover {
-    background-color: #475569;
-  }
+  gap: 0.75rem;
 }
 
 /* ================= FOOTER ================= */
@@ -545,159 +532,46 @@
 .footerZone {
   display: flex;
   justify-content: flex-end;
-  margin-top: auto;
-  /* Push to bottom */
+  padding-top: 1rem;
+  margin-top: 0.5rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.18);
 }
 
 .navButton {
-  background: none;
-  border: none;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
 
-  font-family: $font-family-base;
-  font-size: 1.3rem;
-  font-weight: 700;
+  font-family: $dashboard-font;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.25;
   color: #cbd5e1;
   cursor: pointer;
   transition:
     transform 0.2s ease,
-    color 0.2s;
+    color 0.2s ease,
+    background-color 0.2s ease;
 
   &:hover {
-    transform: translateX(4px);
-    color: #f1f5f9;
-  }
-}
-
-/* ================= MOBILE ================= */
-
-@media (max-width: 768px) {
-  .mainPanel {
-    height: 92vh;
-    width: 96vw;
-  }
-
-  .panelContent {
-    /* Reset absolute positioning from desktop if any remains, strictly flex for mobile */
-    position: static;
-    width: 100%;
-    height: auto;
-    min-height: 100%;
-    padding: 0.5rem;
-    overflow-y: visible;
-    /* Let parent handle scroll if needed */
-    display: flex;
-    flex-direction: column;
-  }
-
-  .profileLayout,
-  .teamLayout {
-    height: auto;
-    min-height: 100%;
-  }
-
-  .bodyZone {
-    flex-direction: column;
-    gap: 0.5rem;
-    /* Reduced gap */
-    width: 100%;
-    overflow-y: visible;
-  }
-
-  .avatar {
-    width: 100px;
-    /* Smaller avatar */
-    height: 100px;
-    font-size: 3rem;
-  }
-
-  .teamBody {
-    gap: 1.5rem;
-    padding: 0 0.5rem;
-    overflow-y: visible;
-  }
-
-  .teamMeta {
-    flex-direction: row;
-    gap: 1rem;
-    flex-wrap: wrap;
-    justify-content: space-around;
-  }
-
-  .teamMetaItem {
-    min-width: 100px;
-
-    .label {
-      font-size: 1rem;
-    }
-
-    .value {
-      font-size: 1.2rem;
-    }
-  }
-
-  .infoZone {
-    align-items: center !important;
-    text-align: center !important;
-    width: 100%;
-  }
-
-  .infoItem {
-    width: 100%;
-    max-width: 100%;
-    align-items: center;
-  }
-
-  .title {
-    font-size: 2rem;
-  }
-
-  .subtitle {
-    font-size: 1.1rem;
-  }
-
-  .label {
-    font-size: 1rem;
-  }
-
-  .value {
-    font-size: 1.1rem;
-    /* Slightly smaller */
-    max-width: 100%;
-    word-wrap: break-word !important;
-    overflow-wrap: break-word !important;
-    white-space: normal !important;
-    padding: 0 0.25rem;
-  }
-
-  .navButton {
-    font-size: 1.1rem;
-    padding: 0.5rem;
-    color: #cbd5e1;
-    margin-top: 1rem;
-    /* Ensure space from content */
-  }
-
-  .inviteButton,
-  .createTeamButton {
-    width: 100%;
-    padding: 0.75rem 1rem;
-    font-size: 1rem;
-    min-height: 48px; // Touch-friendly
-  }
-
-  .inviteButtonContainer {
-    justify-content: center;
-    width: 100%;
+    transform: translateX(3px);
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.06);
   }
 }
 
 .profileFeedback {
-  flex: 1;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   gap: 1rem;
+  padding: 2rem 1rem;
   color: #f1f5f9;
   text-align: center;
+  font-family: $dashboard-font;
 }

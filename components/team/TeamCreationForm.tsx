@@ -52,35 +52,40 @@ export default function TeamCreationForm({ onSuccess, onCancel }: Props) {
     };
 
     return (
-        <form onSubmit={handleSubmit} className={styles.inlineForm}>
+        <form onSubmit={handleSubmit} className={`${styles.inlineForm} ${styles.formStack}`}>
             {error && (
-                <div className={styles.errorMessage}>{error}</div>
+                <div role="alert" className={styles.errorMessage}>{error}</div>
             )}
 
             <div className={styles.inputGroup}>
-                <label className={styles.label}>
-                    Team Name <span className={styles.required}>*</span>
-                </label>
-                <div className={styles.valueWrapper}>
-                    <input
-                        type="text"
-                        className={styles.input}
-                        value={teamName}
-                        onChange={(e) => setTeamName(e.target.value)}
-                        placeholder="Enter team name"
-                        maxLength={25}
-                        disabled={isSubmitting}
-                        autoFocus
-                    />
+                <div className={styles.labelRow}>
+                    <label htmlFor="team-create-name" className={styles.label}>
+                        Team Name <span className={styles.required}>*</span>
+                    </label>
+                    <span className={styles.charCount}>{teamName.length}/25</span>
                 </div>
-
+                <input
+                    id="team-create-name"
+                    type="text"
+                    className={styles.input}
+                    value={teamName}
+                    onChange={(e) => setTeamName(e.target.value)}
+                    placeholder="Enter team name"
+                    maxLength={25}
+                    disabled={isSubmitting}
+                    autoFocus
+                />
             </div>
 
             <div className={styles.inputGroup}>
-                <label className={styles.label}>
-                    Description (Optional)
-                </label>
+                <div className={styles.labelRow}>
+                    <label htmlFor="team-create-description" className={styles.label}>
+                        Description (Optional)
+                    </label>
+                    <span className={styles.charCount}>{description.length}/200</span>
+                </div>
                 <textarea
+                    id="team-create-description"
                     className={styles.textarea}
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
@@ -88,12 +93,9 @@ export default function TeamCreationForm({ onSuccess, onCancel }: Props) {
                     maxLength={200}
                     disabled={isSubmitting}
                 />
-                <div className={styles.charCount}>
-                    {description.length}/200
-                </div>
             </div>
 
-            <div className={styles.modalFooter} style={{ padding: '1rem 0 0 0', justifyContent: 'flex-start', gap: '0rem' }}>
+            <div className={styles.modalFooter}>
                 <button
                     type="submit"
                     className={`${styles.button} ${styles.createButton}`}
