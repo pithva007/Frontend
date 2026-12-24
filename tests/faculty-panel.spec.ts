@@ -37,8 +37,15 @@ test('faculty can save a pause while submissions are outside the scheduled windo
     const submissions = page.getByRole('switch', { name: 'Submissions' });
     await expect(page.getByText(block)).toBeVisible();
     await expect(submissions).toBeChecked();
-    page.once('dialog', dialog => dialog.accept());
     await submissions.click();
+    const confirmation = page.getByRole('dialog', { name: 'Pause submissions?' });
+    await expect(confirmation.getByRole('button', { name: 'Go back' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(confirmation).toBeHidden();
+    await expect(submissions).toBeFocused();
+    await expect(submissions).toBeChecked();
+    await submissions.click();
+    await confirmation.getByRole('button', { name: 'Pause submissions' }).click();
     await expect(submissions).not.toBeChecked();
     await expect(submissions).toBeDisabled();
 });

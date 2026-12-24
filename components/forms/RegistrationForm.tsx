@@ -168,7 +168,12 @@ export default function RegistrationForm({ userId, onSubmit, loading, error }: P
                 <p className={styles.subtitle}>Step {currentStep} of 4</p>
             </div>
 
-            {error && <div role="alert" className={styles.errorMessage}>{error}</div>}
+            {error && (
+                <div role="alert" className={styles.errorMessage}>
+                    <strong>Registration couldn’t be completed</strong>
+                    <p>{error}</p>
+                </div>
+            )}
 
             <form id="participant-registration" ref={formRef} className={styles.formBody} onSubmit={submit} noValidate>
                 {currentStep === 1 && (

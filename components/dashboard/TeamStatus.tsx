@@ -1,5 +1,8 @@
 "use client";
 
+import ActionConfirmation, { useActionConfirmation } from "@/components/ui/ActionConfirmation/ActionConfirmation";
+import { getToken } from "@/lib/auth/token";
+
 import { getErrorMessage } from "@/lib/utils/errors";
 import { useState } from "react";
 import { Team, User, getUserId, Invitation } from "@/types";
@@ -19,19 +22,14 @@ export default function TeamStatus({
   isLeader,
   onMemberRemoved,
 }: TeamStatusProps) {
+  const { requestConfirmation, confirmationProps } = useActionConfirmation(getToken);
   const [removingId, setRemovingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   // Handle populated members array
   const members = team.members;
 
-  const handleRemoveMember = async (memberId: string, memberName: string) => {
-    if (
-      !confirm(`Are you sure you want to remove ${memberName} from the team?`)
-    ) {
-      return;
-    }
-
+  const handleRemoveMember = async (memberId: string) => {
     setRemovingId(memberId);
     setError(null);
 
@@ -47,16 +45,7 @@ export default function TeamStatus({
     }
   };
 
-  const handleCancelInvitation = async (
-    invitationId: string,
-    email: string,
-  ) => {
-    if (
-      !confirm(`Are you sure you want to cancel the invitation for ${email}?`)
-    ) {
-      return;
-    }
-
+  const handleCancelInvitation = async (invitationId: string) => {
     setRemovingId(invitationId);
     setError(null);
 
@@ -74,6 +63,7 @@ export default function TeamStatus({
 
   return (
     <div className={styles.container}>
+      <ActionConfirmation {...confirmationProps} confirmDisabled={!isLeader || !!removingId} />
       {error && <div role="alert" className={styles.error}>{error}</div>}
 
       {(members as User[]).map((member) => {
@@ -99,9 +89,13 @@ export default function TeamStatus({
                 {canRemove && (
                   <button
                     type="button"
-                    onClick={() =>
-                      handleRemoveMember(member.id, member.fullName)
-                    }
+                    onClick={() => requestConfirmation({
+                      title: "Remove team member?",
+                      description: `${member.fullName} will lose access to this team.`,
+                      confirmLabel: "Remove member",
+                      destructive: true,
+                      onConfirm: () => handleRemoveMember(member.id),
+                    })}
                     disabled={!!removingId}
                     className={styles.removeButton}
                   >
@@ -136,9 +130,13 @@ export default function TeamStatus({
                 {isLeader && (
                   <button
                     type="button"
-                    onClick={() =>
-                      handleCancelInvitation(inviteId, invite.email || "")
-                    }
+                    onClick={() => requestConfirmation({
+                      title: "Cancel pending invitation?",
+                      description: `The invitation sent to ${invite.email} will no longer be valid.`,
+                      confirmLabel: "Cancel invitation",
+                      destructive: true,
+                      onConfirm: () => handleCancelInvitation(inviteId),
+                    })}
                     disabled={!!removingId}
                     className={styles.removeButton}
                   >
