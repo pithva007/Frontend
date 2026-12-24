@@ -55,6 +55,7 @@ export default function FacultyAccess() {
       const status = e instanceof Response ? e.status : 0;
       setError(status === 401 ? "Incorrect email or password." :
         status === 429 ? "Too many attempts. Try again in 15 minutes." :
+        status === 404 ? "Faculty access is currently unavailable." :
         "Unable to sign in. Please try again.");
     } finally {
       setBusy(false);
@@ -112,8 +113,8 @@ export default function FacultyAccess() {
     } catch (e) {
       if (request.signal.aborted) return;
       const status = e instanceof Response ? e.status : 0;
-      const denied = status === 401 || status === 403;
-      if (denied || !overview) {
+      const accessUnavailable = status === 401 || status === 403 || status === 404;
+      if (accessUnavailable || !overview) {
         credential.current = "";
         setOverview(null);
       }
@@ -122,9 +123,11 @@ export default function FacultyAccess() {
           ? "This account does not have faculty access."
           : status === 401
             ? "Session expired. Please sign in again."
-            : status === 503
-              ? "Faculty access or the event database is unavailable."
-              : "Unable to verify the latest event state. Refresh before making changes.",
+            : status === 404
+              ? "Faculty access is currently unavailable."
+              : status === 503
+                ? "Faculty access or the event database is unavailable."
+                : "Unable to verify the latest event state. Refresh before making changes.",
       );
     } finally {
       if (current.current === request) {

@@ -63,11 +63,13 @@ function Illustration({ index }: { index: number }) {
 function Switch({
   label,
   open,
+  status,
   disabled,
   change,
 }: {
   label: string;
   open: boolean;
+  status?: string;
   disabled: boolean;
   change: () => void;
 }) {
@@ -82,7 +84,7 @@ function Switch({
     >
       <span>
         {label}
-        <small>{open ? "Open" : "Closed"}</small>
+        <small>{status ?? (open ? "Open" : "Closed")}</small>
       </span>
       <i />
     </button>
@@ -256,8 +258,9 @@ export default function Dashboard({
             />
             <Switch
               label="Submissions"
-              open={controls.submissions && !controls.submissionBlock}
-              disabled={busy || !!error || !!controls.submissionBlock}
+              open={controls.submissions}
+              status={controls.submissions ? "Enabled for scheduled windows" : "Paused"}
+              disabled={busy || !!error || (!controls.submissions && !!controls.submissionBlock)}
               change={() => toggle("submissions", !controls.submissions)}
             />
           </div>
