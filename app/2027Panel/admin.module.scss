@@ -148,6 +148,7 @@ $panel: rgba(15, 23, 42, 0.97);
   }
   i {
     background: #465473;
+    flex: none;
     width: 40px;
     padding: 3px;
     border-radius: 20px;
@@ -302,6 +303,7 @@ $panel: rgba(15, 23, 42, 0.97);
     background: #1c2d50;
   }
   strong {
+    overflow-wrap: anywhere;
     color: white;
     font-size: 15px;
   }
@@ -430,6 +432,7 @@ $panel: rgba(15, 23, 42, 0.97);
     font-style: normal;
   }
   h2 {
+    overflow-wrap: anywhere;
     font-size: 23px;
     margin: 6px 0;
   }
@@ -709,5 +712,26 @@ main.login {
     font-weight: 700;
     cursor: pointer;
     &:disabled { opacity: 0.7; cursor: wait; }
+  }
+}
+
+
+.switch[data-blocked] {
+  small { color: $gold; }
+  i { background: #89591d; }
+}
+
+@media (max-width: 420px) {
+  .controls {
+    flex-direction: column;
+    padding: 0 12px;
+  }
+  .switch {
+    width: 100%;
+    padding: 10px 0;
+    + .switch {
+      border-left: 0;
+      border-top: 1px solid $line;
+    }
   }
 }

@@ -64,12 +64,14 @@ function Switch({
   label,
   open,
   status,
+  blocked = false,
   disabled,
   change,
 }: {
   label: string;
   open: boolean;
   status?: string;
+  blocked?: boolean;
   disabled: boolean;
   change: (trigger: HTMLButtonElement) => void;
 }) {
@@ -78,13 +80,15 @@ function Switch({
       disabled={disabled}
       className={s.switch}
       role="switch"
+      data-blocked={blocked && open || undefined}
+      aria-describedby={blocked ? "submission-status" : undefined}
       aria-label={label}
       aria-checked={open}
       onClick={event => change(event.currentTarget)}
     >
       <span>
         {label}
-        <small>{status ?? (open ? "Open" : "Closed")}</small>
+        <small>{blocked && open ? "Blocked" : status ?? (open ? "Open" : "Closed")}</small>
       </span>
       <i />
     </button>
@@ -260,6 +264,7 @@ export default function Dashboard({
               label="Submissions"
               open={controls.submissions}
               status={controls.submissions ? "Enabled for scheduled windows" : "Paused"}
+              blocked={!!controls.submissionBlock}
               disabled={busy || !!error || (!controls.submissions && !!controls.submissionBlock)}
               change={trigger => toggle("submissions", !controls.submissions, trigger)}
             />
@@ -270,7 +275,7 @@ export default function Dashboard({
             {error}
           </p>
         )}
-        <p className={s.notice}>
+        <p className={s.notice} id="submission-status">
           {controls.submissionBlock ||
             "The submissions switch controls both stages within their scheduled windows."}
         </p>
@@ -279,7 +284,7 @@ export default function Dashboard({
             [
               "Total registrations",
               registrations,
-              `${teams.length} registered teams`,
+              `${teams.length} registered team${teams.length === 1 ? "" : "s"}`,
             ],
             [
               "Total submissions",
