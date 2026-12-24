@@ -1,6 +1,5 @@
 "use client";
 
-import { getErrorMessage } from '@/lib/utils/errors';
 import { useState, FormEvent } from 'react';
 import { inviteMember } from '@/lib/api/team';
 import styles from './TeamCreationModal.module.scss';
@@ -8,10 +7,9 @@ import styles from './TeamCreationModal.module.scss';
 interface InviteFormProps {
     onInviteSuccess?: () => void;
     onCancel?: () => void;
-    showTitle?: boolean;
 }
 
-export default function InviteForm({ onInviteSuccess, onCancel, showTitle = true }: InviteFormProps) {
+export default function InviteForm({ onInviteSuccess, onCancel }: InviteFormProps) {
     const [email, setEmail] = useState('');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -33,8 +31,8 @@ export default function InviteForm({ onInviteSuccess, onCancel, showTitle = true
             if (onInviteSuccess) {
                 onInviteSuccess();
             }
-        } catch (err) {
-            setError(getErrorMessage(err));
+        } catch (err: any) {
+            setError(err.response?.data?.message || err.message || 'Failed to send invitation');
         } finally {
             setLoading(false);
         }
@@ -44,8 +42,8 @@ export default function InviteForm({ onInviteSuccess, onCancel, showTitle = true
         <div className={styles.inlineForm}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
                 <div>
-                    {showTitle && <h2 className={styles.title}>Invite Team Member</h2>}
-                    <p className={styles.inviteDescription}>
+                    <h2 className={styles.title} style={{ fontSize: '2rem' }}>Invite Team Member</h2>
+                    <p className={styles.subtitle} style={{ fontSize: '1.1rem' }}>
                         Enter the email address of the person you want to invite.
                     </p>
                 </div>
@@ -69,14 +67,13 @@ export default function InviteForm({ onInviteSuccess, onCancel, showTitle = true
 
             <form onSubmit={handleSubmit}>
                 {error && (
-                    <div className={styles.errorMessage} role="alert">{error}</div>
+                    <div className={styles.errorMessage}>{error}</div>
                 )}
 
-                <div className={`${styles.inputGroup} ${styles.inviteEmail}`}>
-                    <label className={styles.label} htmlFor="invite-email">Email address</label>
+                <div className={styles.inputGroup} style={{ gridTemplateColumns: '150px 1fr' }}>
+                    <label className={styles.label}>Email Address</label>
                     <div className={styles.valueWrapper}>
                         <input
-                            id="invite-email"
                             type="email"
                             className={styles.input}
                             value={email}
@@ -84,6 +81,7 @@ export default function InviteForm({ onInviteSuccess, onCancel, showTitle = true
                             placeholder="friend@example.com"
                             required
                             disabled={loading}
+                            autoFocus
                         />
                     </div>
                 </div>

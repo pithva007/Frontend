@@ -1,6 +1,5 @@
 "use client";
 
-import { getErrorMessage } from '@/lib/utils/errors';
 import { useState } from 'react';
 import styles from './InvitationCard.module.scss';
 import { Invitation } from '@/types';
@@ -21,8 +20,8 @@ export default function InvitationCard({ invitation, onAccept, onReject }: Props
 
         try {
             await onAccept(invitation.id);
-        } catch (err) {
-            setError(getErrorMessage(err));
+        } catch (err: any) {
+            setError(err.response?.data?.message || err.message || 'Failed to accept invitation');
         } finally {
             setIsProcessing(false);
         }
@@ -38,8 +37,8 @@ export default function InvitationCard({ invitation, onAccept, onReject }: Props
 
         try {
             await onReject(invitation.id);
-        } catch (err) {
-            setError(getErrorMessage(err));
+        } catch (err: any) {
+            setError(err.response?.data?.message || err.message || 'Failed to reject invitation');
         } finally {
             setIsProcessing(false);
         }
@@ -54,7 +53,7 @@ export default function InvitationCard({ invitation, onAccept, onReject }: Props
         : invitation.invitedBy?.fullName || 'Someone';
 
     return (
-        <div className={styles.invitationCard}>
+        <div className={styles.invitationCard} style={{ flexWrap: 'wrap' }}>
             <div className={styles.details}>
                 <span className={styles.teamName}>{teamName}</span>
                 <span className={styles.inviter}>(from {inviterName})</span>
@@ -78,7 +77,7 @@ export default function InvitationCard({ invitation, onAccept, onReject }: Props
             </div>
 
             {error && (
-                <div className={styles.error} role="alert">{error}</div>
+                <div className={styles.error}>{error}</div>
             )}
         </div>
     );
