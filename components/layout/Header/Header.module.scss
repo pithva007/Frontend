@@ -11,6 +11,13 @@
   transition: all $transition-base;
 }
 
+.teamHeader {
+  inset: 0 0 auto;
+  border-radius: 0;
+  background-color: #111a30;
+  border-bottom: 1px solid #354666;
+}
+
 .container {
   max-width: 100%;
   margin: 0 auto;
@@ -50,6 +57,7 @@
     position: fixed;
     top: 0;
     right: -100%;
+    visibility: hidden;
     height: 100vh;
     width: 80%;
     max-width: 300px;
@@ -71,6 +79,7 @@
 .mobileOpen {
   @media (max-width: $breakpoint-mobile) {
     right: 0;
+    visibility: visible;
   }
 }
 

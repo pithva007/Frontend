@@ -1,0 +1,30 @@
+.signIn {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  color: #d9e4f6;
+  text-align: center;
+}
+
+.error {
+  padding: 0.8rem;
+  color: #ffd2d2;
+  background: #2c2133;
+  border: 1px solid #a96577;
+  border-radius: 0.65rem;
+}
+
+.retry {
+  min-height: 44px;
+  margin-top: 0.5rem;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid #a4c5ef;
+  border-radius: 0.45rem;
+  background: #203558;
+  color: #fff;
+}
+
+.processing {
+  opacity: 0.5;
+  pointer-events: none;
+}

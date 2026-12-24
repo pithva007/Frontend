@@ -102,15 +102,14 @@ export default function TeamManagementPage() {
 
     const { full, pending, available } = teamCapacity(team, invitations);
     return (
-        <main className={styles.pageContainer}>
+        <main className={`${styles.pageContainer} ${styles.teamManagementPage}`}>
             <Starfield />
 
             <div className={styles.contentWrapper}>
                 <div className={styles.pageHeader}>
                     <button
                         onClick={() => router.push('/dashboard')}
-                        className="text-gray-400 hover:text-white transition-colors mb-4 flex items-center gap-2 mx-auto"
-                        style={{ fontFamily: 'var(--font-gaegu)', fontSize: '1.1rem' }}
+                        className={styles.teamBackLink}
                     >
                         ← Back to Dashboard
                     </button>
@@ -149,7 +148,7 @@ export default function TeamManagementPage() {
                             <div className={styles.border}></div>
                             <div className={styles.content}>
                                 <h3 className={styles.cardHeader}>Invite Team Member</h3>
-                                <InviteForm onInviteSuccess={loadTeamData} />
+                                <InviteForm onInviteSuccess={loadTeamData} showTitle={false} />
                             </div>
                         </div>
                     )}

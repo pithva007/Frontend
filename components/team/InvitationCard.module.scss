@@ -4,57 +4,49 @@
   padding: 0.8rem 0;
   border-bottom: 2px dashed rgba(0, 0, 0, 0.1);
   font-family: $font-family-base;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  width: 100%;
+  gap: 0.75rem 1rem;
 
   &:last-child {
     border-bottom: none;
   }
+
+  @media (max-width: 600px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .details {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  flex: 1;
-  overflow: hidden;
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .teamName {
-  font-size: 1.4rem;
+  font-size: 1.15rem;
   color: #f1f5f9;
-  white-space: nowrap;
   font-weight: 600;
 }
 
 .inviter {
-  font-size: 1rem;
-  color: #94a3b8;
-  overflow: hidden;
-}
-
-.spacer {
-  flex: 1;
-  margin: 0 1rem;
-  height: 1px;
-  align-self: center;
-  position: relative;
-  top: -4px;
+  font-size: 0.9rem;
+  color: #b7c5d8;
 }
 
 .actions {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5rem;
-  align-items: center;
 }
 
 .button {
   font-family: $font-family-base;
   font-size: 0.9rem;
-  padding: 0.3rem 0.8rem;
+  min-height: 44px;
+  padding: 0.3rem 0.65rem;
   border-radius: 999px;
   border: 2px solid #cbd5e1;
   background: transparent;
@@ -78,8 +70,8 @@
 }
 
 .rejectButton {
-  border-color: #ef4444;
-  color: #ef4444;
+  border-color: #f87171;
+  color: #fca5a5;
 
   &:hover:not(:disabled) {
     background: #ef4444;
@@ -89,6 +81,7 @@
 }
 
 .error {
+  grid-column: 1 / -1;
   width: 100%;
   background: #fee2e2;
   border: 2px solid #ef4444;

@@ -296,3 +296,30 @@
     opacity: 0.8;
   }
 }
+
+.introAction {
+  position: absolute;
+  z-index: 101;
+  bottom: clamp(4.75rem, 14vh, 8rem);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  pointer-events: auto;
+
+  a {
+    display: block;
+    padding: 0.75rem 1.2rem;
+    border: 2px solid #ffe4aa;
+    border-radius: 999px;
+    background: #11203b;
+    color: #fff4d2;
+    font-weight: 700;
+    text-align: center;
+
+    &:focus-visible {
+      outline: 2px solid white;
+      outline-offset: 4px;
+    }
+  }
+}

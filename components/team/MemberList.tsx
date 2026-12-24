@@ -60,39 +60,39 @@ export default function MemberList({ members, leaderId, isUserLeader, canEdit, o
                     </div>
                 )}
 
-                <div className="space-y-4">
+                <div className={styles.memberRoster}>
                     {members.map((member) => (
                         <div
                             key={member.id}
-                            className="flex items-center justify-between bg-white/5 p-4 rounded-xl border border-white/10 hover:bg-white/10 transition-colors"
+                            className={styles.memberRow}
                         >
-                            <div className="flex items-center gap-4 flex-1">
-                                <div className="relative">
+                            <div className={styles.memberIdentity}>
+                                <div className={styles.memberAvatar}>
                                     {member.profilePicture ? (
                                         <img
                                             src={member.profilePicture}
                                             alt={member.fullName}
-                                            className="w-12 h-12 rounded-full border border-white/20"
+                                            className={styles.memberPicture}
                                         />
                                     ) : (
-                                        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-gray-700 to-gray-900 flex items-center justify-center border border-white/20">
-                                            <span className="text-xl font-bold text-gray-400">
+                                        <div className={styles.memberInitial}>
+                                            <span className={styles.memberInitialText}>
                                                 {member.fullName.charAt(0)}
                                             </span>
                                         </div>
                                     )}
                                 </div>
 
-                                <div className="flex-1">
-                                    <div className="flex items-center gap-2">
-                                        <p className="text-white font-medium text-lg">{member.fullName}</p>
+                                <div className={styles.memberDetails}>
+                                    <div className={styles.memberHeading}>
+                                        <p className={styles.memberName}>{member.fullName}</p>
                                         {member.id === leaderId && (
-                                            <span className="bg-yellow-500/20 text-yellow-400 px-2 py-0.5 rounded text-xs font-bold border border-yellow-500/30">
+                                            <span className={styles.memberLeader}>
                                                 LEADER
                                             </span>
                                         )}
                                     </div>
-                                    <p className="text-gray-400 text-sm font-mono">{member.email}</p>
+                                    <p className={styles.memberEmail}>{member.email}</p>
                                 </div>
                             </div>
 
@@ -100,7 +100,7 @@ export default function MemberList({ members, leaderId, isUserLeader, canEdit, o
                                 <button
                                     onClick={() => handleRemove(member.id)}
                                     disabled={removing === member.id}
-                                    className="ml-4 bg-red-600/10 hover:bg-red-600/20 text-red-400 px-4 py-2 rounded-lg text-sm transition-all border border-red-500/20 hover:border-red-500/50"
+                                    className={styles.memberRemove}
                                 >
                                     {removing === member.id ? 'Removing...' : 'Remove'}
                                 </button>
@@ -109,7 +109,7 @@ export default function MemberList({ members, leaderId, isUserLeader, canEdit, o
                     ))}
 
                     {members.length === 0 && (
-                        <p className="text-gray-400 text-center py-8 italic">No members yet</p>
+                        <p className={styles.memberEmail}>No members yet</p>
                     )}
                 </div>
             </div>

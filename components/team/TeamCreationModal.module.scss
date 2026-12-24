@@ -303,3 +303,18 @@
     }
   }
 }
+
+.inviteDescription {
+  color: #c6d3e6;
+  margin: 0;
+  line-height: 1.45;
+}
+
+.inputGroup.inviteEmail {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+
+  .valueWrapper {
+    min-width: 0;
+  }
+}
