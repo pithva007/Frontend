@@ -68,7 +68,7 @@ export default function Header() {
   };
 
   return (
-    <header className={styles.header}>
+    <header className={`${styles.header} ${pathname.startsWith("/team/") ? styles.teamHeader : ""}`}>
       <div className={styles.container}>
         <Link href="/" className={styles.logo} data-nav-logo>
           {pathname !== "/" && (

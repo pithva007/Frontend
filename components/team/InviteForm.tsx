@@ -7,9 +7,10 @@ import styles from './TeamCreationModal.module.scss';
 interface InviteFormProps {
     onInviteSuccess?: () => void;
     onCancel?: () => void;
+    showTitle?: boolean;
 }
 
-export default function InviteForm({ onInviteSuccess, onCancel }: InviteFormProps) {
+export default function InviteForm({ onInviteSuccess, onCancel, showTitle = true }: InviteFormProps) {
     const [email, setEmail] = useState('');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -42,7 +43,7 @@ export default function InviteForm({ onInviteSuccess, onCancel }: InviteFormProp
         <div className={styles.inlineForm}>
             <div className={styles.inlineFormHeader}>
                 <div className={styles.inlineFormIntro}>
-                    <h2 className={styles.formHeading}>Invite Team Member</h2>
+                    {showTitle && <h2 className={styles.formHeading}>Invite Team Member</h2>}
                     <p className={styles.formSubtitle}>
                         Enter the email address of the person you want to invite.
                     </p>
@@ -78,7 +79,7 @@ export default function InviteForm({ onInviteSuccess, onCancel }: InviteFormProp
                         placeholder="friend@example.com"
                         required
                         disabled={loading}
-                        autoFocus
+                        autoFocus={Boolean(onCancel)}
                     />
                 </div>
 

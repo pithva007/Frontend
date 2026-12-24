@@ -77,7 +77,7 @@ export default function InvitationCard({ invitation, onAccept, onReject }: Props
             </div>
 
             {error && (
-                <div className={styles.error}>{error}</div>
+                <div className={styles.error} role="alert">{error}</div>
             )}
         </div>
     );

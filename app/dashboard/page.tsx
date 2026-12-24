@@ -2,7 +2,7 @@
 
 import { MAX_TEAM_SIZE, teamCapacity } from '@/lib/config/team';
 import { useEventStatus } from '@/lib/api/useEventStatus';
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/lib/stores/authStore";
 import { getUserProfile } from "@/lib/api/user";
@@ -43,6 +43,10 @@ export default function DashboardPage() {
     const [showRulebook, setShowRulebook] = useState(false);
     const [showTeamGuide, setShowTeamGuide] = useState(false);
     const [isDeletingTeam, setIsDeletingTeam] = useState(false);
+
+    useLayoutEffect(() => {
+        window.scrollTo({ top: 0, behavior: "instant" });
+    }, [currentView]);
 
     useEffect(() => {
         checkAuth();
@@ -308,7 +312,6 @@ export default function DashboardPage() {
                                         className={styles.navButton}
                                         onClick={() => {
                                             setCurrentView("team");
-                                            window.scrollTo({ top: 0, behavior: "auto" });
                                         }}
                                     >
                                         Team Dashboard →
@@ -498,7 +501,6 @@ export default function DashboardPage() {
                                         className={styles.navButton}
                                         onClick={() => {
                                             setCurrentView("individual");
-                                            window.scrollTo({ top: 0, behavior: "auto" });
                                         }}
                                     >
                                         ← My Profile

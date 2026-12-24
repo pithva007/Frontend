@@ -119,11 +119,25 @@ test('Team Dashboard displays unified Nunito typography, action separation, and 
     await expect(page.getByRole('heading', { name: 'Invite Team Member' })).toBeVisible();
     await page.getByRole('button', { name: 'Cancel' }).click();
 
+    // The standalone team route should open at its heading, not jump to the inline invite form.
+    const viewport = page.viewportSize();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/team/t1');
+    await expect(page.getByRole('heading', { name: 'Team Management' })).toBeInViewport();
+    await expect(page.getByRole('heading', { name: 'Invite Team Member' })).toHaveCount(1);
+    await expect(page.getByLabel('Email Address')).not.toBeFocused();
+    const header = await page.getByRole('banner').boundingBox();
+    const back = await page.getByRole('button', { name: /Back to Dashboard/ }).boundingBox();
+    expect(header).not.toBeNull();
+    expect(back).not.toBeNull();
+    expect(back!.y).toBeGreaterThanOrEqual(header!.y + header!.height);
+    if (viewport) await page.setViewportSize(viewport);
+
     // Switch to 5-member roster + non-leader permission check
     memberCount = 5;
     invites = [];
     isLeader = false;
-    await page.reload();
+    await page.goto('/dashboard');
     await page.getByRole('button', { name: /Team Dashboard/ }).click();
     await expect(page.getByText('5 / 5')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Delete Team' })).toHaveCount(0);
@@ -190,6 +204,18 @@ test('Empty state supports Create Team and Join Team interfaces cleanly with val
     await expect(page.getByText(LONG_TEAM_NAME)).toBeVisible();
     await expect(page.getByRole('button', { name: 'ACCEPT' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'REJECT' })).toBeVisible();
+
+    for (const width of [320, 390, 481]) {
+        await page.setViewportSize({ width, height: 844 });
+        const accept = await page.getByRole('button', { name: 'ACCEPT' }).boundingBox();
+        const reject = await page.getByRole('button', { name: 'REJECT' }).boundingBox();
+        expect(accept).not.toBeNull();
+        expect(reject).not.toBeNull();
+        expect(accept!.y).toBeCloseTo(reject!.y, 0);
+        expect(accept!.width).toBeCloseTo(reject!.width, 0);
+        expect(accept!.height).toBeGreaterThanOrEqual(44);
+        expect(reject!.x + reject!.width).toBeLessThanOrEqual(width);
+    }
 });
 
 for (const [width, height] of VIEWPORTS) {
