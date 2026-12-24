@@ -82,3 +82,42 @@ test('transient failures retain the dashboard but disabling faculty access clear
     await expect(page.getByText(overview.faculty)).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
 });
+
+test('faculty can prepare unprepared tracks from the dashboard', async ({ page }) => {
+    let prepared = false;
+    await page.route('**/test-api/admin/dashboard', route =>
+        route.fulfill({ json: {
+            ...overview,
+            tracks: [{ id: 'T01', name: 'Track-1' }, { id: 'T02', name: 'Track-2' }],
+            controls: {
+                registration: true,
+                trackSelection: false,
+                finalSubmissions: false,
+                submissions: false,
+                revision: 0,
+                submissionBlock: prepared ? null : 'No tracks have been prepared.',
+                selectionBlock: prepared ? null : 'No tracks have been prepared.',
+                finalBlock: prepared ? null : 'No tracks have been prepared.',
+                preparedTracks: prepared ? 2 : 0,
+                configuredTracks: 2,
+            },
+        } })
+    );
+    await page.route('**/test-api/admin/tracks/prepare', async route => {
+        expect(route.request().method()).toBe('POST');
+        prepared = true;
+        await route.fulfill({ json: { tracks: [{ id: 'T01', prepared: true }, { id: 'T02', prepared: true }] } });
+    });
+
+    await signIn(page);
+    await expect(page.getByText('No tracks have been prepared.')).toBeVisible();
+    await expect(page.getByRole('switch', { name: 'Track selection' })).toBeDisabled();
+    const prepareButton = page.getByRole('button', { name: 'Prepare tracks' });
+    await prepareButton.click();
+    const dialog = page.getByRole('dialog', { name: 'Prepare submission tracks?' });
+    await dialog.getByRole('button', { name: 'Prepare tracks' }).click();
+    await expect(page.getByText('Prepared 2 tracks. You can now open Track selection or Final submissions.')).toBeVisible();
+    await expect(prepareButton).toHaveCount(0);
+    await expect(page.getByRole('switch', { name: 'Track selection' })).toBeEnabled();
+    await expect(page.getByRole('switch', { name: 'Final submissions' })).toBeEnabled();
+});
