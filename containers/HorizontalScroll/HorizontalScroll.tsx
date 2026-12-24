@@ -2,9 +2,10 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
 
-import { useLayoutEffect, useRef, useState, useEffect } from "react";
+import { useLayoutEffect, useRef } from "react";
+import Link from "next/link";
+import { useAuthStore } from "@/lib/stores/authStore";
 import styles from './HorizontalScroll.module.scss';
-import LoadingScreen from "@/components/ui/LoadingScreen/LoadingScreen";
 
 // Register GSAP plugin outside component to prevent re-registration on every render
 gsap.registerPlugin(ScrollTrigger);
@@ -23,33 +24,10 @@ export default function HorizontalScroll({ children }: HorizontalScrollProps) {
     const portalRef = useRef<HTMLDivElement | null>(null);
     const logoRef = useRef<HTMLImageElement | null>(null);
     const indicatorRef = useRef<HTMLDivElement | null>(null);
-    const [isLoading, setIsLoading] = useState(true);
-
-    useEffect(() => {
-        // Minimum loading time of 2 seconds to prevent flickering
-        const minLoadTime = 2000;
-        const startTime = Date.now();
-
-        const handleLoad = () => {
-            const elapsedTime = Date.now() - startTime;
-            const remainingTime = Math.max(0, minLoadTime - elapsedTime);
-
-            setTimeout(() => {
-                setIsLoading(false);
-            }, remainingTime);
-        };
-
-        if (document.readyState === 'complete') {
-            handleLoad();
-        } else {
-            window.addEventListener('load', handleLoad);
-        }
-
-        return () => window.removeEventListener('load', handleLoad);
-    }, []);
+    const isAuthenticated = useAuthStore(state => state.isAuthenticated);
 
     useLayoutEffect(() => {
-        let ctx = gsap.matchMedia();
+        const ctx = gsap.matchMedia();
 
         ctx.add("(max-width: 768px)", () => {
             if (!sectionRef.current || !triggerRef.current) return;
@@ -129,7 +107,7 @@ export default function HorizontalScroll({ children }: HorizontalScrollProps) {
 
                     // On mobile, maybe center top or top-left?
                     // Let's target top-left similar to desktop but adjusted for mobile padding
-                    let targetLeft = '20px';
+                    const targetLeft = '20px';
 
                     if (navLogo) {
                         const rect = navLogo.getBoundingClientRect();
@@ -293,7 +271,6 @@ export default function HorizontalScroll({ children }: HorizontalScrollProps) {
                 if (logo) {
                     const navLogo = document.querySelector('[data-nav-logo]');
                     let targetTop = '35px'; // Fallback
-                    let targetLeft = '40px'; // Fallback for phase 2
                     let targetWidth = '40px';
 
                     if (navLogo) {
@@ -301,7 +278,6 @@ export default function HorizontalScroll({ children }: HorizontalScrollProps) {
                         // vertical center of nav logo
                         const centerY = rect.top + rect.height / 2;
                         targetTop = `${centerY}px`;
-                        targetLeft = `${rect.left}px`;
                         targetWidth = `${rect.width}px`;
                     }
 
@@ -482,9 +458,6 @@ export default function HorizontalScroll({ children }: HorizontalScrollProps) {
 
     return (
         <main className={styles.scrollSectionOuter}>
-            {/* Loading Screen Overlay */}
-            {isLoading && <LoadingScreen />}
-
             {/* Parallax Background Image */}
             <img
                 ref={bgRef}
@@ -533,6 +506,12 @@ export default function HorizontalScroll({ children }: HorizontalScrollProps) {
                 />
 
                 {/* Front layer - scales fastest (appears closest) */}
+
+                <div className={styles.introAction}>
+                    <Link href={isAuthenticated ? "/dashboard" : "/register"}>
+                        {isAuthenticated ? "Go to dashboard" : "Register for HACKaMINeD"}
+                    </Link>
+                </div>
 
                 {/* Scroll Indicator */}
                 <div ref={indicatorRef} className={styles.scrollIndicator}>

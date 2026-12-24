@@ -11,7 +11,7 @@ import { registerIndividual, getUserProfile } from '@/lib/api/user';
 import { loginWithGoogle } from '@/lib/api/auth';
 import { getErrorMessage } from '@/lib/utils/errors';
 import GoogleSignIn from '@/components/auth/GoogleSignIn';
-import RegistrationForm from '@/components/forms/RegistrationForm';
+import RegistrationForm, { clearRegistrationDraft } from '@/components/forms/RegistrationForm';
 import Starfield from '@/components/ui/Starfield/Starfield';
 import styles from './register.module.scss';
 
@@ -72,7 +72,10 @@ export default function RegisterPage() {
             const registrationResponse = await registerIndividual(data);
 
             // Update user with complete registration data
-            if (ensureCurrentSession(sessionToken)) updateUser(registrationResponse.user);
+            if (ensureCurrentSession(sessionToken)) {
+                if (user?.id) clearRegistrationDraft(user.id);
+                updateUser(registrationResponse.user);
+            }
         } catch (err) {
             if (ensureCurrentSession(sessionToken)) setError(getErrorMessage(err));
         } finally {
@@ -110,6 +113,8 @@ export default function RegisterPage() {
                     <div className={styles.tempSignInCard}>
                         <div className={styles.panelContent}>
                             <RegistrationForm
+                                key={user.id}
+                                userId={user.id}
                                 onSubmit={handleRegistrationSubmit}
                                 loading={isSubmitting}
                                 error={error}

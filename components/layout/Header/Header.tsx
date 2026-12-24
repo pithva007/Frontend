@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import styles from "./Header.module.scss";
@@ -19,6 +19,18 @@ export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { isAuthenticated, checkAuth, logout } = useAuthStore();
   const pathname = usePathname();
+  const toggleRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setMobileMenuOpen(false);
+      toggleRef.current?.focus();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileMenuOpen]);
 
   useEffect(() => {
     checkAuth();
@@ -30,6 +42,8 @@ export default function Header() {
     window.addEventListener("storage", handleStorage);
     return () => window.removeEventListener("storage", handleStorage);
   }, [checkAuth]);
+
+  if (pathname === "/2027Panel") return null;
 
   // Build nav items dynamically based on auth status
   const navItems = [
@@ -70,7 +84,7 @@ export default function Header() {
   return (
     <header className={`${styles.header} ${pathname.startsWith("/team/") ? styles.teamHeader : ""}`}>
       <div className={styles.container}>
-        <Link href="/" className={styles.logo} data-nav-logo>
+        <Link href="/" className={styles.logo} aria-label="HACKaMINeD home" data-nav-logo>
           {pathname !== "/" && (
             <img
               src="/Hackamined Logo.svg"
@@ -82,6 +96,8 @@ export default function Header() {
         </Link>
 
         <nav
+          id="primary-navigation"
+          aria-label="Main navigation"
           className={`${styles.nav} ${mobileMenuOpen ? styles.mobileOpen : ""}`}
         >
           {navItems.map((item) => (
@@ -112,7 +128,11 @@ export default function Header() {
         <button
           className={styles.mobileMenuToggle}
           onClick={toggleMobileMenu}
+          ref={toggleRef}
+          type="button"
           aria-label="Toggle menu"
+          aria-expanded={mobileMenuOpen}
+          aria-controls="primary-navigation"
         >
           <span className={mobileMenuOpen ? styles.closeIcon : styles.menuIcon}>
             {mobileMenuOpen ? "✕" : "☰"}

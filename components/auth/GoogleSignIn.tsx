@@ -1,7 +1,8 @@
 "use client";
 
 import { GoogleOAuthProvider, GoogleLogin, CredentialResponse } from '@react-oauth/google';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import styles from './GoogleSignIn.module.scss';
 
 const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!;
 
@@ -12,6 +13,14 @@ interface GoogleSignInProps {
 export default function GoogleSignIn({ onGoogleSuccess }: GoogleSignInProps) {
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
+    const [attempt, setAttempt] = useState(0);
+    const [provider, setProvider] = useState<"loading" | "ready" | "failed">("loading");
+
+    useEffect(() => {
+        if (provider !== "loading") return;
+        const timer = window.setTimeout(() => setProvider("failed"), 8000);
+        return () => window.clearTimeout(timer);
+    }, [provider, attempt]);
 
     const handleSuccess = async (credentialResponse: CredentialResponse) => {
         setLoading(true);
@@ -38,15 +47,31 @@ export default function GoogleSignIn({ onGoogleSuccess }: GoogleSignInProps) {
     };
 
     return (
-        <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
-            <div className="flex flex-col items-center gap-4">
+        <GoogleOAuthProvider
+            key={attempt}
+            clientId={GOOGLE_CLIENT_ID}
+            onScriptLoadSuccess={() => setProvider("ready")}
+            onScriptLoadError={() => setProvider("failed")}
+        >
+            <div className={styles.signIn}>
                 {error && (
-                    <div className="bg-red-500/10 border border-red-500 text-red-500 px-4 py-2 rounded-lg text-sm">
+                    <div role="alert" className={styles.error}>
                         {error}
                     </div>
                 )}
 
-                <div className={loading ? 'opacity-50 pointer-events-none' : ''}>
+                {provider === "loading" && <p role="status">Loading Google sign-in…</p>}
+                {provider === "failed" && (
+                    <div className={styles.error}>
+                        <p role="alert">Google sign-in couldn’t load.</p>
+                        <button type="button" className={styles.retry} onClick={() => {
+                            setError(null);
+                            setProvider("loading");
+                            setAttempt(value => value + 1);
+                        }}>Retry Google sign-in</button>
+                    </div>
+                )}
+                {provider === "ready" && <div className={loading ? styles.processing : undefined}>
                     <GoogleLogin
                         onSuccess={handleSuccess}
                         onError={handleError}
@@ -55,10 +80,10 @@ export default function GoogleSignIn({ onGoogleSuccess }: GoogleSignInProps) {
                         text="signin_with"
                         shape="rectangular"
                     />
-                </div>
+                </div>}
 
                 {loading && (
-                    <div className="text-sm text-gray-400">
+                    <div role="status">
                         Processing...
                     </div>
                 )}

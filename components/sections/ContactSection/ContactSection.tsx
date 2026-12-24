@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { CONTACT_EMAIL } from '@/lib/config/contact';
 import styles from './ContactSection.module.scss';
 
@@ -13,11 +13,21 @@ export default function ContactSection() {
     const [sending, setSending] = useState(false);
     const [replyAddress, setReplyAddress] = useState('');
     const [failure, setFailure] = useState('');
+    const [retryUntil, setRetryUntil] = useState(0);
+
+    useEffect(() => {
+        if (!retryUntil) return;
+        const timer = window.setTimeout(() => {
+            setRetryUntil(0);
+            setFailure('');
+        }, Math.max(0, retryUntil - Date.now()));
+        return () => window.clearTimeout(timer);
+    }, [retryUntil]);
     const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        if (inFlight.current) return;
+        if (inFlight.current || retryUntil > Date.now()) return;
         const form = event.currentTarget;
         const data = new FormData(form);
         const name = String(data.get('name') ?? '').trim();
@@ -47,7 +57,12 @@ export default function ContactSection() {
                 signal: AbortSignal.timeout(30000),
             });
             if (response.status === 429) {
-                setFailure('Too many messages. Please wait 15 minutes or email us directly.');
+                const header = response.headers.get('Retry-After');
+                const seconds = header && /^\d+$/.test(header) ? Number(header) : NaN;
+                const wait = Number.isFinite(seconds) ? seconds * 1000 : header ? Date.parse(header) - Date.now() : NaN;
+                const delay = Number.isFinite(wait) && wait > 0 ? Math.min(wait, 2147483647) : 15 * 60 * 1000;
+                setRetryUntil(Date.now() + delay);
+                setFailure('Too many messages. Your message is saved here. Wait for the send button to become available, or email us directly.');
                 return;
             }
             const result = await response.json();
@@ -75,7 +90,7 @@ export default function ContactSection() {
             'aria-describedby': errors[field] ? field + '-error' : undefined,
             onChange: () => {
                 if (errors[field]) setErrors(previous => ({ ...previous, [field]: undefined }));
-                if (failure) setFailure('');
+                if (failure && !retryUntil) setFailure('');
             },
         };
     }
@@ -122,8 +137,8 @@ export default function ContactSection() {
                                 {failure} <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
                             </p>
                         )}
-                        <button ref={submit} type="submit" className={styles.submitBtn} disabled={sending}>
-                            {sending ? 'Sending…' : failure ? 'Try again' : 'Send message'}
+                        <button ref={submit} type="submit" className={styles.submitBtn} disabled={sending || retryUntil > 0}>
+                            {sending ? 'Sending…' : retryUntil ? 'Please wait' : failure ? 'Try again' : 'Send message'}
                         </button>
                     </form>
 

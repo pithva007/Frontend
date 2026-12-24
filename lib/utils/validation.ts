@@ -58,12 +58,12 @@ export const validateRegistrationData = (data: Partial<RegistrationData>): Valid
     }
 
     // Optional URL validation
-    if (data.githubUrl && !isValidUrl(data.githubUrl)) {
-        errors.githubUrl = 'Invalid GitHub URL';
+    if (data.githubUrl && !isValidUrl(data.githubUrl, /^(www\.)?github\.com$/)) {
+        errors.githubUrl = 'Enter a link on github.com';
     }
 
-    if (data.linkedinUrl && !isValidUrl(data.linkedinUrl)) {
-        errors.linkedinUrl = 'Invalid LinkedIn URL';
+    if (data.linkedinUrl && !isValidUrl(data.linkedinUrl, /^(?:[a-z]{2}\.|www\.)?linkedin\.com$/)) {
+        errors.linkedinUrl = 'Enter a link on linkedin.com';
     }
 
     if (data.portfolioUrl && !isValidUrl(data.portfolioUrl)) {
@@ -134,13 +134,13 @@ const isValidPhoneNumber = (phone: string): boolean => {
 /**
  * Check if string is valid URL
  */
-const isValidUrl = (url: string): boolean => {
+const isValidUrl = (url: string, host?: RegExp): boolean => {
     try {
         const value = url.trim();
         if (!value) return true;
         if (value.length > 2048) return false;
         const parsed = new URL(value);
-        return ['http:', 'https:'].includes(parsed.protocol) && !!parsed.hostname && !parsed.username && !parsed.password;
+        return ['http:', 'https:'].includes(parsed.protocol) && !!parsed.hostname && !parsed.username && !parsed.password && (!host || (!parsed.port && host.test(parsed.hostname)));
     } catch {
         return false;
     }
