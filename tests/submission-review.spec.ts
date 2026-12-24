@@ -12,6 +12,11 @@ const links: ProjectLinks = {
     driveUrl: 'https://drive.google.com/file/d/example/view?usp=sharing',
 };
 
+async function verifyTeamId(page: Page, code = '1042') {
+    await page.getByLabel(/Team ID/).fill(code);
+    await page.getByRole('button', { name: 'Verify Team ID' }).click();
+}
+
 async function seed(page: Page, route: string) {
     await page.goto('/contact');
     await page.evaluate(() => localStorage.setItem('hackamined_2_0_token', 'synthetic-review-session'));
@@ -50,6 +55,7 @@ async function setupTeamSwitch(page: Page, selected: boolean) {
         return route.fulfill({ status: 404, json: { message: 'Not found' } });
     });
     await seed(page, '/dashboard/submission');
+    await verifyTeamId(page, '1042');
     return { changeTeam: (code: string) => { teamCode = code; }, writes };
 }
 
@@ -63,6 +69,7 @@ test('switching teams at the same revision closes final review and isolates draf
     await page.evaluate(() => window.dispatchEvent(new Event('focus')));
     await expect(page.getByRole('heading', { name: 'Team 9999' })).toBeVisible();
     await expect(page.getByRole('dialog')).toHaveCount(0);
+    await verifyTeamId(page, '9999');
     await expect(page.locator('#youtubeUrl')).toHaveValue('');
     expect(writes).toHaveLength(0);
     changeTeam('1042');
@@ -79,6 +86,7 @@ test('changed team is checked again before dispatch even without a focus refresh
     changeTeam('9999');
     await page.getByRole('button', { name: 'Submit project', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Team 9999' })).toBeVisible();
+    await verifyTeamId(page, '9999');
     await expect(page.locator('#youtubeUrl')).toHaveValue('');
     expect(writes).toHaveLength(0);
 });
@@ -91,11 +99,13 @@ test('unconfirmed track is isolated between teams and restored for the original 
     await page.evaluate(() => window.dispatchEvent(new Event('focus')));
     await expect(page.getByRole('heading', { name: 'Team 9999' })).toBeVisible();
     await expect(page.getByRole('dialog')).toHaveCount(0);
+    await verifyTeamId(page, '9999');
     await expect(page.getByRole('radio', { name: /AI & Data Science/ })).not.toBeChecked();
     expect(writes).toHaveLength(0);
     changeTeam('1042');
     await page.getByRole('button', { name: 'Refresh status' }).click();
     await expect(page.getByRole('heading', { name: 'Team 1042' })).toBeVisible();
+    await verifyTeamId(page, '1042');
     await expect(page.getByRole('radio', { name: /AI & Data Science/ })).toBeChecked();
 });
 
@@ -170,8 +180,60 @@ for (const phase of ['disabled', 'paused', 'closed', 'open'] as const) {
         } else {
             await expect(entry).toBeVisible();
             await entry.click();
+            await verifyTeamId(page, '1042');
             if (phase === 'open') await expect(page.getByRole('heading', { name: 'Submit your project' })).toBeVisible();
             else await expect(page.getByRole('heading', { name: 'Track confirmed' })).toBeVisible();
         }
     });
 }
+
+test('live faculty switch updates an already-open submission page without reload', async ({ page }) => {
+    let selectionOpen = false;
+    await page.route('**/test-api/**', route => {
+        const path = new URL(route.request().url()).pathname;
+        if (path.endsWith('/event')) {
+            return route.fulfill({ json: {
+                registrationsOpen: true,
+                teamsOpen: true,
+                trackSelectionOpen: selectionOpen,
+                finalSubmissionsOpen: false,
+                submissionsOpen: selectionOpen,
+            } });
+        }
+        if (path.endsWith('/user/me')) return route.fulfill({ json: { data: { user: {
+            id: 'live-user', fullName: 'Asha', teamId: { id: 'live-team', teamCode: '1042' }, registrationStatus: 'REGISTERED',
+        } } } });
+        if (path.endsWith('/submissions/me')) {
+            const view: SubmissionView = {
+                serverTime: '2027-01-01T05:00:00Z',
+                windows: null,
+                paused: !selectionOpen,
+                selectionOpen,
+                finalOpen: false,
+                reason: null,
+                team: { teamCode: '1042', name: 'Circuit Crew', leader: 'Asha', role: 'LEADER', memberCount: 3 },
+                tracks,
+                canSelect: selectionOpen,
+                canSubmit: false,
+                submission: null,
+            };
+            return route.fulfill({ json: { data: view } });
+        }
+        return route.fulfill({ status: 404, json: { message: 'Not found' } });
+    });
+
+    await seed(page, '/submissions');
+    await verifyTeamId(page, '1042');
+    await expect(page.getByText('Track selection is currently closed.')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'SUBMISSIONS' })).toHaveCount(0);
+
+    selectionOpen = true;
+    await page.evaluate(() => window.dispatchEvent(new Event('hm:event-status-refresh')));
+    await expect(page.getByRole('link', { name: 'SUBMISSIONS' })).toBeVisible();
+    await expect(page.getByRole('radio', { name: /AI & Data Science/ })).toBeVisible();
+
+    selectionOpen = false;
+    await page.evaluate(() => window.dispatchEvent(new Event('hm:event-status-refresh')));
+    await expect(page.getByRole('link', { name: 'SUBMISSIONS' })).toHaveCount(0);
+    await expect(page.getByText('Track selection is currently closed.')).toBeVisible();
+});

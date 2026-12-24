@@ -69,7 +69,13 @@ async function openSubmission(page: Page, options: { member?: boolean; selected?
     await page.goto('/contact');
     await page.evaluate(() => localStorage.setItem('hackamined_2_0_token', 'synthetic-submission-session'));
     await page.goto('/dashboard/submission');
+    await verifyTeamId(page, '1042');
     return requests;
+}
+
+async function verifyTeamId(page: Page, code = '1042') {
+    await page.getByLabel(/Team ID/).fill(code);
+    await page.getByRole('button', { name: 'Verify Team ID' }).click();
 }
 
 async function enterLinks(page: Page) {
@@ -80,7 +86,7 @@ async function enterLinks(page: Page) {
     await page.getByRole('button', { name: 'Submit project', exact: true }).click();
 }
 
-test('leader selects a track, validates links, submits and corrects the current project', async ({ page }) => {
+test('leader selects a track, validates links, submits and cannot resubmit', async ({ page }) => {
     const requests = await openSubmission(page);
     await page.getByRole('radio', { name: /AI & Data Science/ }).check();
     await page.getByRole('button', { name: 'Review selection' }).click();
@@ -91,16 +97,14 @@ test('leader selects a track, validates links, submits and corrects the current 
     await enterLinks(page);
     await expect(page.getByRole('heading', { name: 'Project accepted' })).toBeVisible();
     await expect(page.getByText('Delivery is awaiting confirmation.')).toBeVisible();
-    await page.getByRole('button', { name: 'Edit submission' }).click();
-    await page.locator('#demoUrl').fill('https://example.org/circuit-crew/v2');
-    await page.getByRole('button', { name: 'Review submission' }).click();
-    await page.getByRole('button', { name: 'Save correction' }).click();
-    await expect(page.getByRole('link', { name: /circuit-crew\/v2/ })).toBeVisible();
-    expect(requests).toHaveLength(2);
-    expect(requests[0].key).not.toBe(requests[1].key);
-    expect(JSON.parse(requests[1].body)).toEqual({ teamCode: '1042', expectedRevision: 2, ...links, demoUrl: 'https://example.org/circuit-crew/v2' });
+    await expect(page.getByText('Final & locked')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Edit submission' })).toHaveCount(0);
+    expect(requests).toHaveLength(1);
+    expect(JSON.parse(requests[0].body)).toEqual({ teamCode: '1042', expectedRevision: 1, ...links });
     await page.reload();
+    await verifyTeamId(page);
     await expect(page.getByRole('heading', { name: 'Project accepted' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Edit submission' })).toHaveCount(0);
 });
 
 test('a lost response is recovered after reload with the identical key and body', async ({ page }) => {
@@ -137,7 +141,7 @@ test('an old confirmation cannot send a track selection under a replacement acco
     // Simulate a token replacement before the storage event can reload the old UI.
     await page.evaluate(() => localStorage.setItem('hackamined_2_0_token', 'replacement-test-session'));
     await page.getByRole('button', { name: 'Confirm track', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'Select your track' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Verify your Team ID' })).toBeVisible();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     expect(writes).toBe(0);
 });
@@ -173,6 +177,7 @@ test('large text and long names keep the track and confirmation controls inside 
       tracks: [{ id: 'T07', name: longName }], canSelect: true, canSubmit: false, submission: null,
     } } }));
     await page.getByRole('button', { name: 'Refresh status' }).click();
+    await verifyTeamId(page, '123456789012345678901234');
     await page.getByRole('radio', { name: new RegExp(longName.slice(0, 20)) }).waitFor();
     await page.evaluate(() => { document.documentElement.style.fontSize = '32px'; });
     await page.getByRole('radio', { name: new RegExp(longName.slice(0, 20)) }).check();

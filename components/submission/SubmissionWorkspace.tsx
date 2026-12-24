@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AxiosError } from "axios";
 import { confirmTrack, getSubmissionView, submitProject } from "@/lib/api/submissions";
+import { EVENT_STATUS_REFRESH_EVENT, useEventStatus } from "@/lib/api/useEventStatus";
 import { ensureCurrentSession } from "@/lib/auth/token";
 import { readDraft, saveDraft, type PendingOperation } from "@/lib/submissions/operation";
 import { emptyLinks, linkFields, normalizeLinks, validateLink, validateLinks, type LinkErrors } from "@/lib/submissions/validation";
@@ -251,6 +252,8 @@ export default function SubmissionWorkspace({ initialView, scope, sessionToken, 
   const [teamVerified, setTeamVerified] = useState(() =>
     Boolean(restored.operation?.body.teamCode === initialView.team?.teamCode || restored.links)
   );
+  const { status: eventStatus } = useEventStatus();
+  const lastEventKey = useRef<string | null>(null);
   const lock = useRef(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const lastAutoRefresh = useRef(0);
@@ -295,6 +298,7 @@ export default function SubmissionWorkspace({ initialView, scope, sessionToken, 
     lock.current = true;
     setBusy(true);
     setError("");
+    window.dispatchEvent(new Event(EVENT_STATUS_REFRESH_EVENT));
     try {
       await refresh();
     } catch (err) {
@@ -322,6 +326,29 @@ export default function SubmissionWorkspace({ initialView, scope, sessionToken, 
       window.removeEventListener("pageshow", onPageShow);
     };
   }, [refreshStatus]);
+
+  const eventKey =
+    eventStatus &&
+    (typeof eventStatus.trackSelectionOpen === "boolean" ||
+      typeof eventStatus.finalSubmissionsOpen === "boolean" ||
+      typeof eventStatus.submissionsOpen === "boolean")
+      ? `${Boolean(eventStatus.trackSelectionOpen)}:${Boolean(eventStatus.finalSubmissionsOpen)}:${Boolean(eventStatus.submissionsOpen)}`
+      : null;
+
+  useEffect(() => {
+    if (eventKey === null) return;
+    if (lastEventKey.current === null) {
+      lastEventKey.current = eventKey;
+      return;
+    }
+    if (eventKey === lastEventKey.current) return;
+    lastEventKey.current = eventKey;
+    if (document.hidden || lock.current || pending || review || retryUntil !== null) return;
+    lock.current = true;
+    void refresh()
+      .catch(() => { /* refresh already marks viewFresh=false on failure */ })
+      .finally(() => { lock.current = false; });
+  }, [eventKey, pending, review, retryUntil, refresh]);
 
   useEffect(() => {
     if (!view.windows) return;
