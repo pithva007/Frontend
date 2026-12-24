@@ -636,6 +636,33 @@ main.login {
 .page .notice {
   padding-bottom: 14px;
 }
+.noticeRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  .notice {
+    padding-bottom: 0;
+  }
+}
+.prepareButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid $accent-2;
+  border-radius: 7px;
+  background: $accent-2;
+  color: #131a2a;
+  min-height: 40px;
+  padding: 8px 16px;
+  font-weight: 700;
+  font-size: 13px;
+  &:enabled:hover {
+    background: #ffd28a;
+  }
+}
 .page [role="alert"] {
   color: $gold;
 }

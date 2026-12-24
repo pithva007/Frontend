@@ -175,18 +175,27 @@ export default function Dashboard({
   overview,
   logout,
   error,
+  notice,
   busy,
   toggle,
   refresh,
+  prepareTracks,
 }: {
   overview: Overview;
   logout: () => void;
   error: string;
+  notice?: string;
   busy: boolean;
   toggle: (field: Field, open: boolean, trigger: HTMLButtonElement) => void;
   refresh: () => void;
+  prepareTracks: (trigger: HTMLButtonElement) => void;
 }) {
   const { teams, registrations, controls, faculty } = overview;
+  const needsPrepare =
+    controls.submissionBlock === "No tracks have been prepared." ||
+    (typeof controls.configuredTracks === "number" &&
+      typeof controls.preparedTracks === "number" &&
+      controls.configuredTracks > controls.preparedTracks);
   const submitted = teams.filter((t) => t.links).length;
   const counts = overview.tracks
     .map((track) => ({
@@ -279,12 +288,31 @@ export default function Dashboard({
             {error}
           </p>
         )}
-        <p className={s.notice}>
-          {controls.submissionBlock ||
-            (controls.trackSelection || controls.finalSubmissions
-              ? "Submissions link is live in the site navbar. Turn both switches off to hide it and close new submissions."
-              : "Both stages are closed. Turn on Track selection or Final submissions to show the Submissions link in the navbar.")}
-        </p>
+        {notice && (
+          <p className={s.notice} role="status">
+            {notice}
+          </p>
+        )}
+        <div className={s.noticeRow}>
+          <p className={s.notice}>
+            {controls.submissionBlock ||
+              (needsPrepare
+                ? `${controls.preparedTracks} of ${controls.configuredTracks} configured tracks are prepared.`
+                : controls.trackSelection || controls.finalSubmissions
+                  ? "Submissions link is live in the site navbar. Turn both switches off to hide it and close new submissions."
+                  : "Both stages are closed. Turn on Track selection or Final submissions to show the Submissions link in the navbar.")}
+          </p>
+          {needsPrepare && (
+            <button
+              type="button"
+              className={s.prepareButton}
+              disabled={busy}
+              onClick={event => prepareTracks(event.currentTarget)}
+            >
+              {busy ? "Preparing…" : "Prepare tracks"}
+            </button>
+          )}
+        </div>
         <section className={s.metrics} aria-label="Overview">
           {[
             [

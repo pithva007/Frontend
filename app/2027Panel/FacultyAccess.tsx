@@ -33,6 +33,8 @@ export type Overview = {
     submissionBlock: string | null;
     selectionBlock?: string | null;
     finalBlock?: string | null;
+    preparedTracks?: number;
+    configuredTracks?: number;
   };
 };
 
@@ -46,6 +48,7 @@ export default function FacultyAccess() {
   const { requestConfirmation, dismissConfirmation, confirmationProps } = useActionConfirmation(() => credential.current);
   const [overview, setOverview] = useState<Overview | null>(null);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   async function signIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -91,6 +94,64 @@ export default function FacultyAccess() {
     setOverview(null);
     setBusy(false);
     setError("");
+    setNotice("");
+  }
+  async function runPrepareTracks() {
+    if (!api || !credential.current || current.current) return;
+    const request = new AbortController();
+    current.current = request;
+    const options = {
+      signal: request.signal,
+      cache: "no-store" as const,
+      headers: {
+        Authorization: "Bearer " + credential.current,
+        "Content-Type": "application/json",
+      },
+    };
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const prep = await fetch(api + "/tracks/prepare", { ...options, method: "POST" });
+      if (!prep.ok) {
+        if (prep.status === 401 || prep.status === 403 || prep.status === 404) throw prep;
+        const body = await prep.json().catch(() => null);
+        setError(body?.message || "Unable to prepare tracks. Check sheet setup and try again.");
+        return;
+      }
+      const prepared = await prep.json();
+      const result = await fetch(api + "/dashboard", options);
+      if (!result.ok) throw result;
+      const data = await result.json();
+      if (!request.signal.aborted) {
+        setOverview(data);
+        const count = Array.isArray(prepared?.tracks) ? prepared.tracks.length : data.controls.preparedTracks ?? 0;
+        setNotice(`Prepared ${count} track${count === 1 ? "" : "s"}. You can now open Track selection or Final submissions.`);
+        window.dispatchEvent(new Event(EVENT_STATUS_REFRESH_EVENT));
+      }
+    } catch (e) {
+      if (request.signal.aborted) return;
+      const status = e instanceof Response ? e.status : 0;
+      if (status === 401 || status === 403 || status === 404) {
+        dismissConfirmation();
+        credential.current = "";
+        setOverview(null);
+      }
+      setError(
+        status === 403
+          ? "This account does not have faculty access."
+          : status === 401
+            ? "Session expired. Please sign in again."
+            : status === 404
+              ? "Faculty access is currently unavailable."
+              : "Unable to prepare tracks. Refresh and check your sheet configuration.",
+      );
+    } finally {
+      if (current.current === request) {
+        current.current = null;
+        setBusy(false);
+      }
+    }
   }
   async function refresh(change?: {
     field: Field;
@@ -110,6 +171,7 @@ export default function FacultyAccess() {
     };
     setBusy(true);
     setError("");
+    if (change) setNotice("");
     try {
       let conflict = "";
       if (change) {
@@ -210,7 +272,16 @@ export default function FacultyAccess() {
         logout={logout}
         busy={busy}
         error={error}
+        notice={notice}
         refresh={() => refresh()}
+        prepareTracks={(trigger) => {
+          requestConfirmation(trigger, {
+            title: "Prepare submission tracks?",
+            description: "Validates every configured Google Sheet header, tab, and pin, then registers unprepared tracks in MongoDB without writing to any sheet or resetting existing row counters.",
+            confirmLabel: "Prepare tracks",
+            onConfirm: () => { void runPrepareTracks(); },
+          });
+        }}
         toggle={(field, open, trigger) => {
           const subject = field === "trackSelection" ? "track selection" : "final submissions";
           const action = open ? "Open" : "Close";
