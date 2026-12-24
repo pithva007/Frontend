@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AxiosError } from "axios";
 import { confirmTrack, getSubmissionView, submitProject } from "@/lib/api/submissions";
+import { EVENT_STATUS_REFRESH_EVENT, useEventStatus } from "@/lib/api/useEventStatus";
 import { ensureCurrentSession } from "@/lib/auth/token";
 import { readDraft, saveDraft, type PendingOperation } from "@/lib/submissions/operation";
 import { emptyLinks, linkFields, normalizeLinks, validateLink, validateLinks, type LinkErrors } from "@/lib/submissions/validation";
@@ -49,10 +50,11 @@ function retryDeadline(error: unknown): number | null {
 }
 
 // These backend refusals occur after the original idempotency key is checked.
-const conclusiveReplayRefusals = new Set(["WINDOW_CLOSED", "STALE_REVISION", "TRACK_LOCKED", "NO_SELECTION", "TEAM_SIZE", "INCOMPLETE_ROSTER", "INVALID_TRACK"]);
+const conclusiveReplayRefusals = new Set(["WINDOW_CLOSED", "STALE_REVISION", "TRACK_LOCKED", "ALREADY_SUBMITTED", "NO_SELECTION", "TEAM_SIZE", "INCOMPLETE_ROSTER", "INVALID_TRACK"]);
 
 function errorMessage(error: unknown) {
   const { status, code, message } = getFailure(error);
+  if (code === "ALREADY_SUBMITTED") return "Your team has already submitted its project. Resubmission is not allowed.";
   if (code === "STALE_REVISION") return "Another version was accepted. Review the latest submission before saving your draft again.";
   if (code === "TRACK_LOCKED") return "Your team already has a confirmed track. The latest selection has been loaded.";
   if (code === "KEY_REUSED") return "That request key belongs to a different operation. Refresh the current submission and review your draft.";
@@ -64,8 +66,21 @@ function errorMessage(error: unknown) {
 }
 
 function phaseNotice(view: SubmissionView) {
+  if (view.submission?.receipt.status === "SUBMITTED") {
+    return "Your team has completed its submission. Resubmission and edits are locked for all team members.";
+  }
   if (view.reason) return eligibilityMessages[view.reason] || "Check your team eligibility.";
   if (view.team?.role === "MEMBER") return "Your team leader handles track selection and project submission. You can view the current submission here.";
+  if (!view.windows) {
+    if (!view.submission) {
+      return view.selectionOpen
+        ? "Track selection is currently unavailable. Refresh to check available tracks."
+        : "Track selection is currently closed. Check back when organizers open it.";
+    }
+    return view.finalOpen
+      ? "New submissions or corrections are currently unavailable."
+      : "Your track is confirmed. Final project submissions are not open yet.";
+  }
   if (view.paused) return "Submissions are temporarily paused. Previously accepted receipts remain available.";
   const now = Date.parse(view.serverTime);
   if (!view.submission) {
@@ -79,6 +94,26 @@ function phaseNotice(view: SubmissionView) {
 }
 
 function Deadline({ view }: { view: SubmissionView }) {
+  if (view.submission?.receipt.status === "SUBMITTED") {
+    return (
+      <div className={styles.deadline}>
+        <span className={styles.metaLabel}>Submission status</span>
+        <strong>Final &amp; locked</strong>
+        <span className={styles.deadlineNote}>No team member can resubmit</span>
+      </div>
+    );
+  }
+  if (!view.windows) {
+    const label = view.submission ? "Final submissions" : "Track selection";
+    const open = view.submission ? Boolean(view.finalOpen && !view.paused) : Boolean(view.selectionOpen && !view.paused);
+    return (
+      <div className={styles.deadline}>
+        <span className={styles.metaLabel}>Stage status</span>
+        <strong>{label}: {open ? "Open" : "Closed"}</strong>
+        <span className={styles.deadlineNote}>Controlled live by organizers</span>
+      </div>
+    );
+  }
   const selected = !!view.submission;
   const deadline = selected ? view.windows.finalClose : view.windows.selectionClose;
   return (
@@ -90,7 +125,7 @@ function Deadline({ view }: { view: SubmissionView }) {
   );
 }
 
-function TeamSummary({ view, refresh, busy }: { view: SubmissionView; refresh: () => void; busy: boolean }) {
+function TeamSummary({ view, verified, refresh, busy }: { view: SubmissionView; verified: boolean; refresh: () => void; busy: boolean }) {
   const { team, submission } = view;
   const trackName = submission && (view.tracks.find(track => track.id === submission.receipt.trackId)?.name || submission.receipt.trackId);
   return (
@@ -102,7 +137,7 @@ function TeamSummary({ view, refresh, busy }: { view: SubmissionView; refresh: (
       </div>
       {team ? (
         <dl className={styles.teamDetails}>
-          <div><dt>Team code</dt><dd className={styles.teamCode}>{team.teamCode || "—"}</dd></div>
+          <div><dt>Team code</dt><dd className={styles.teamCode}>{verified ? (team.teamCode || "—") : "Verify to continue"}</dd></div>
           <div><dt>Confirmed members</dt><dd>{team.memberCount} / 5</dd></div>
           <div><dt>Team leader</dt><dd>{team.leader || "—"}</dd></div>
           {trackName && <div><dt>Confirmed track</dt><dd>{trackName}</dd></div>}
@@ -116,11 +151,11 @@ function TeamSummary({ view, refresh, busy }: { view: SubmissionView; refresh: (
   );
 }
 
-function Progress({ receipt, editing }: { receipt?: SubmissionReceipt; editing: boolean }) {
-  const current = !receipt ? 0 : receipt.status === "SUBMITTED" && !editing ? 2 : 1;
+function Progress({ verified, receipt, editing }: { verified: boolean; receipt?: SubmissionReceipt; editing: boolean }) {
+  const current = !verified ? 0 : !receipt ? 1 : receipt.status === "SUBMITTED" && !editing ? 3 : 2;
   return (
     <ol className={styles.progress} aria-label="Submission progress">
-      {["Track selection", "Project links", "Receipt"].map((label, index) => (
+      {["Verify Team ID", "Track selection", "Project links", "Receipt"].map((label, index) => (
         <li key={label} className={index === current ? styles.progressCurrent : index < current ? styles.progressDone : ""}
           aria-current={index === current ? "step" : undefined}>
           <span className={styles.stepNumber}>{index < current ? "✓" : index + 1}</span>
@@ -174,8 +209,8 @@ function Receipt({ view, onEdit, actionDisabled }: { view: SubmissionView; onEdi
         ))}
       </div>}
       <div className={styles.actions}>
-        {view.canSubmit && <button className={styles.primary} onClick={onEdit} disabled={actionDisabled}>{accepted ? "Edit submission" : "Continue to project links"} <span aria-hidden="true">→</span></button>}
-        {!view.canSubmit && <p className={styles.muted}>{phaseNotice(view)}</p>}
+        {!accepted && view.canSubmit && <button className={styles.primary} onClick={onEdit} disabled={actionDisabled}>Continue to project links <span aria-hidden="true">→</span></button>}
+        {(accepted || !view.canSubmit) && <p className={styles.muted}>{phaseNotice(view)}</p>}
       </div>
     </>
   );
@@ -212,6 +247,13 @@ export default function SubmissionWorkspace({ initialView, scope, sessionToken, 
   const [stale, setStale] = useState(false);
   const [recoveryConflict, setRecoveryConflict] = useState(false);
   const [dirty, setDirty] = useState(!!restored.links);
+  const [teamCodeInput, setTeamCodeInput] = useState("");
+  const [teamCodeError, setTeamCodeError] = useState("");
+  const [teamVerified, setTeamVerified] = useState(() =>
+    Boolean(restored.operation?.body.teamCode === initialView.team?.teamCode || restored.links)
+  );
+  const { status: eventStatus } = useEventStatus();
+  const lastEventKey = useRef<string | null>(null);
   const lock = useRef(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const lastAutoRefresh = useRef(0);
@@ -256,6 +298,7 @@ export default function SubmissionWorkspace({ initialView, scope, sessionToken, 
     lock.current = true;
     setBusy(true);
     setError("");
+    window.dispatchEvent(new Event(EVENT_STATUS_REFRESH_EVENT));
     try {
       await refresh();
     } catch (err) {
@@ -284,7 +327,31 @@ export default function SubmissionWorkspace({ initialView, scope, sessionToken, 
     };
   }, [refreshStatus]);
 
+  const eventKey =
+    eventStatus &&
+    (typeof eventStatus.trackSelectionOpen === "boolean" ||
+      typeof eventStatus.finalSubmissionsOpen === "boolean" ||
+      typeof eventStatus.submissionsOpen === "boolean")
+      ? `${Boolean(eventStatus.trackSelectionOpen)}:${Boolean(eventStatus.finalSubmissionsOpen)}:${Boolean(eventStatus.submissionsOpen)}`
+      : null;
+
   useEffect(() => {
+    if (eventKey === null) return;
+    if (lastEventKey.current === null) {
+      lastEventKey.current = eventKey;
+      return;
+    }
+    if (eventKey === lastEventKey.current) return;
+    lastEventKey.current = eventKey;
+    if (document.hidden || lock.current || pending || review || retryUntil !== null) return;
+    lock.current = true;
+    void refresh()
+      .catch(() => { /* refresh already marks viewFresh=false on failure */ })
+      .finally(() => { lock.current = false; });
+  }, [eventKey, pending, review, retryUntil, refresh]);
+
+  useEffect(() => {
+    if (!view.windows) return;
     const serverNow = Date.parse(view.serverTime);
     const nextBoundary = Object.values(view.windows)
       .map(Date.parse)
@@ -468,17 +535,18 @@ export default function SubmissionWorkspace({ initialView, scope, sessionToken, 
   };
 
   const accepted = view.submission?.receipt.status === "SUBMITTED";
-  const formVisible = !!view.submission && view.canSubmit && (!accepted || editing);
+  const formVisible = !!view.submission && !accepted && view.canSubmit;
   const currentRevision = view.submission?.receipt.revision ?? null;
   const revisionChanged = (editing || dirty) && currentRevision !== expectedRevision;
   const visibleTracks = view.tracks.filter(track => (track.name + " " + track.id).toLowerCase().includes(search.toLowerCase()));
   const selectedTrack = view.tracks.find(track => track.id === trackId);
+  const isVerified = teamVerified || !!pending || !!view.reason;
 
   return (
     <>
-      <Progress receipt={view.submission?.receipt} editing={editing} />
+      <Progress verified={isVerified} receipt={view.submission?.receipt} editing={editing} />
       <div className={styles.layout}>
-        <TeamSummary view={view} refresh={refreshStatus} busy={busy || retryUntil !== null} />
+        <TeamSummary view={view} verified={isVerified} refresh={refreshStatus} busy={busy || retryUntil !== null} />
         <section className={styles.panel} aria-busy={busy}>
           {error && <div role="alert" className={styles.alert}>{error}{!viewFresh && " Refresh status before starting a new submission."}</div>}
           {pending && (
@@ -493,7 +561,62 @@ export default function SubmissionWorkspace({ initialView, scope, sessionToken, 
               )}
             </div>
           )}
-          {!view.submission ? (
+          {view.reason ? (
+            <div className={styles.notice}>
+              <h3>Team not eligible yet</h3>
+              <p>{phaseNotice(view)}</p>
+              <Link className={styles.secondary} href="/dashboard">Return to dashboard</Link>
+            </div>
+          ) : !isVerified ? (
+            <>
+              <PanelHeading
+                title="Verify your Team ID"
+                description="Enter your numeric Team ID from the Team Dashboard to continue."
+              />
+              <form
+                onSubmit={e => {
+                  e.preventDefault();
+                  const entered = teamCodeInput.trim();
+                  if (!entered || entered !== view.team?.teamCode) {
+                    setTeamCodeError("Invalid Team ID for your signed-in team. Check your Team Dashboard for your exact team code.");
+                    return;
+                  }
+                  setTeamCodeError("");
+                  setTeamVerified(true);
+                }}
+                noValidate
+              >
+                <label className={styles.field} htmlFor="team-id-verify">
+                  <span>Team ID <span className={styles.required}>*</span></span>
+                  <input
+                    id="team-id-verify"
+                    name="teamCode"
+                    type="text"
+                    inputMode="numeric"
+                    className={styles.input}
+                    value={teamCodeInput}
+                    placeholder="Enter your Team ID (e.g. 1010)"
+                    autoComplete="off"
+                    maxLength={24}
+                    aria-invalid={!!teamCodeError}
+                    aria-describedby={teamCodeError ? "team-id-verify-error" : "team-id-verify-help"}
+                    onChange={e => {
+                      setTeamCodeInput(e.target.value);
+                      if (teamCodeError) setTeamCodeError("");
+                    }}
+                  />
+                  {teamCodeError
+                    ? <small className={styles.fieldError} id="team-id-verify-error" role="alert">{teamCodeError}</small>
+                    : <small id="team-id-verify-help">You can find this code under Team Dashboard → Team Code.</small>}
+                </label>
+                <div className={styles.actions}>
+                  <button className={styles.primary} type="submit" disabled={busy}>
+                    Verify Team ID <span aria-hidden="true">→</span>
+                  </button>
+                </div>
+              </form>
+            </>
+          ) : !view.submission ? (
             <>
               <PanelHeading title="Select your track" description="Choose the track your team will compete in. Your selection is permanent once confirmed." />
               {view.canSelect ? (
@@ -574,7 +697,7 @@ export default function SubmissionWorkspace({ initialView, scope, sessionToken, 
           ) : review === "track" ? (
             <><p>Once confirmed, your team cannot switch tracks.</p><div className={styles.reviewTrack}><span>{view.team?.name}</span><strong>{selectedTrack?.name}</strong><small>{selectedTrack?.id}</small></div></>
           ) : (
-            <><p>Check the four links before confirming. You can edit them while submissions remain open.</p>
+            <><p>Check the four links before confirming. Once submitted, no team member can resubmit or edit.</p>
               <div className={styles.reviewContext}>{view.team?.name} · {view.tracks.find(track => track.id === view.submission?.receipt.trackId)?.name || view.submission?.receipt.trackId}</div>
               <div className={styles.reviewLinks}>{linkFields.map(field => <div key={field.key}><span>{field.label}</span><ProjectLinkDisplay value={links[field.key]} valid={!validateLink(field.key, links[field.key])} /></div>)}</div></>
           )}

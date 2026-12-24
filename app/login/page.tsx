@@ -19,6 +19,11 @@ function SessionExpiredMessage() {
   return <p role="status" className={styles.disclaimer}>Your session has expired. Please sign in again.</p>;
 }
 
+function safeNextPath(raw: string | null): string {
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//") || raw.includes("\\")) return "/dashboard";
+  return raw;
+}
+
 export default function LoginPage() {
   const router = useRouter();
   const { isAuthenticated, isLoading, user, checkAuth, login } = useAuthStore();
@@ -27,7 +32,8 @@ export default function LoginPage() {
   useEffect(() => {
     checkAuth();
     if (isAuthenticated) {
-      router.replace(user?.registrationStatus === RegistrationStatus.PENDING ? "/register" : "/dashboard");
+      const next = safeNextPath(new URLSearchParams(window.location.search).get("next"));
+      router.replace(user?.registrationStatus === RegistrationStatus.PENDING ? "/register" : next);
     }
   }, [isAuthenticated, user, router, checkAuth]);
 

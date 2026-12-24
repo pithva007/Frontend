@@ -14,6 +14,11 @@ const receipt: SubmissionReceipt = {
 };
 const scope = 'hackamined-submission:edge-user:edge-team:1042';
 
+async function verifyTeamId(page: Page, code = '1042') {
+    await page.getByLabel(/Team ID/).fill(code);
+    await page.getByRole('button', { name: 'Verify Team ID' }).click();
+}
+
 async function setup(page: Page, selected = true) {
     let submission: CurrentSubmission | null = selected ? { receipt, links: null, exportState: 'synced' } : null;
     let role: 'LEADER' | 'MEMBER' = 'LEADER';
@@ -74,6 +79,7 @@ async function setup(page: Page, selected = true) {
     await page.goto('/contact');
     await page.evaluate(() => localStorage.setItem('hackamined_2_0_token', 'edge-session'));
     await page.goto('/dashboard/submission');
+    await verifyTeamId(page, '1042');
 
     return {
         writes,
@@ -127,6 +133,7 @@ test('a rate-limited status refresh blocks further reads and persists the cooldo
     expect(scenario.countReads()).toBe(reads);
     scenario.setRateLimitedReads(false);
     await page.reload();
+    await verifyTeamId(page, '1042');
     await expect(page.getByRole('button', { name: 'Please wait…' })).toBeDisabled();
     await expect(page.getByRole('button', { name: 'Refresh status' })).toBeEnabled({ timeout: 15_000 });
 });
@@ -136,6 +143,7 @@ test('malformed local draft is discarded safely instead of crashing the form', a
     await expect(page.getByRole('heading', { name: 'Submit your project' })).toBeVisible();
     await page.evaluate(key => sessionStorage.setItem(key, JSON.stringify({ operation: {}, links: { demoUrl: null }, expectedRevision: "1" })), scope);
     await page.reload();
+    await verifyTeamId(page, '1042');
     await expect(page.getByRole('heading', { name: 'Submit your project' })).toBeVisible();
     await expect(page.locator('#demoUrl')).toHaveValue('');
     await expect(page.getByRole('button', { name: 'Retry same request' })).toHaveCount(0);

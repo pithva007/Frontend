@@ -6,6 +6,7 @@ import Link from "next/link";
 import Starfield from "@/components/ui/Starfield/Starfield";
 import login from "../login/login.module.scss";
 import type { FormEvent } from "react";
+import { EVENT_STATUS_REFRESH_EVENT } from "@/lib/api/useEventStatus";
 import Dashboard from "./Dashboard";
 import s from "./admin.module.scss";
 
@@ -17,19 +18,26 @@ export type Team = {
   members: { name: string; email: string; leader: boolean }[];
   links: { label: string; url: string }[] | null;
 };
-export type Field = "registration" | "submissions";
+export type Field = "trackSelection" | "finalSubmissions";
 export type Overview = {
   faculty: string;
   teams: Team[];
   registrations: number;
   tracks: { id: string; name: string }[];
-  controls: Record<Field, boolean> & {
+  controls: {
+    registration: boolean;
+    trackSelection: boolean;
+    finalSubmissions: boolean;
+    submissions: boolean;
     revision: number;
     submissionBlock: string | null;
+    selectionBlock?: string | null;
+    finalBlock?: string | null;
   };
 };
 
-const api = process.env.NEXT_PUBLIC_API_BASE_URL + "/admin";
+const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "");
+const api = apiBase ? apiBase + "/admin" : "";
 
 export default function FacultyAccess() {
   // Keep the faculty credential in memory, separate from the participant session.
@@ -42,6 +50,10 @@ export default function FacultyAccess() {
   async function signIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
+    if (!api) {
+      setError("NEXT_PUBLIC_API_BASE_URL is not configured.");
+      return;
+    }
     const fields = new FormData(event.currentTarget);
     setBusy(true);
     setError("");
@@ -68,11 +80,13 @@ export default function FacultyAccess() {
     dismissConfirmation();
     current.current?.abort();
     current.current = null;
-    void fetch(api + "/logout", {
-      method: "POST",
-      headers: { Authorization: "Bearer " + credential.current },
-      keepalive: true,
-    }).catch(() => setError("Signed out locally. Server session will expire within an hour."));
+    if (api) {
+      void fetch(api + "/logout", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + credential.current },
+        keepalive: true,
+      }).catch(() => setError("Signed out locally. Server session will expire within an hour."));
+    }
     credential.current = "";
     setOverview(null);
     setBusy(false);
@@ -83,7 +97,7 @@ export default function FacultyAccess() {
     open: boolean;
     revision: number;
   }) {
-    if (!credential.current || current.current) return;
+    if (!api || !credential.current || current.current) return;
     const request = new AbortController();
     current.current = request;
     const options = {
@@ -113,6 +127,9 @@ export default function FacultyAccess() {
       if (!request.signal.aborted) {
         setOverview(data);
         setError(conflict);
+        if (change && !conflict) {
+          window.dispatchEvent(new Event(EVENT_STATUS_REFRESH_EVENT));
+        }
       }
     } catch (e) {
       if (request.signal.aborted) return;
@@ -141,17 +158,19 @@ export default function FacultyAccess() {
       }
     }
   }
+  const refreshRef = useRef(refresh);
+  refreshRef.current = refresh;
   useEffect(() => {
     const timer = setInterval(() => {
-      if (document.visibilityState === "visible") void refresh();
+      if (document.visibilityState === "visible") void refreshRef.current();
     }, 60000);
-    const focus = () => void refresh();
+    const focus = () => void refreshRef.current();
     window.addEventListener("focus", focus);
     return () => {
       clearInterval(timer);
       window.removeEventListener("focus", focus);
     };
-  });
+  }, []);
   useEffect(() => () => current.current?.abort(), []);
   if (!overview)
     return (
@@ -193,12 +212,15 @@ export default function FacultyAccess() {
         error={error}
         refresh={() => refresh()}
         toggle={(field, open, trigger) => {
-          const subject = field === "registration" ? "registration" : "submissions";
-          const action = open ? "Enable" : "Pause";
-          const description = field === "registration"
-            ? (open ? "Participants will be able to register." : "Participants will be unable to start or complete registration.")
-            : (open ? "Eligible team leaders can act within the scheduled submission windows."
-              : "Team leaders will be unable to select tracks or submit projects. Existing receipts remain available.");
+          const subject = field === "trackSelection" ? "track selection" : "final submissions";
+          const action = open ? "Open" : "Close";
+          const description = field === "trackSelection"
+            ? (open
+              ? "Eligible team leaders can select a track and the Submissions link will appear in the navbar."
+              : "Team leaders will be unable to select a new track.")
+            : (open
+              ? "Teams that selected a track can submit their project links and the Submissions link will appear in the navbar."
+              : "Team leaders will be unable to submit new project links. Existing receipts remain available.");
           requestConfirmation(trigger, {
             title: `${action} ${subject}?`,
             description,

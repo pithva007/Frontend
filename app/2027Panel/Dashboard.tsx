@@ -251,17 +251,26 @@ export default function Dashboard({
           </div>
           <div className={s.controls}>
             <Switch
-              label="Registration"
-              open={controls.registration}
-              disabled={busy || !!error}
-              change={trigger => toggle("registration", !controls.registration, trigger)}
+              label="Track selection"
+              open={controls.trackSelection}
+              status={controls.trackSelection ? "Open" : "Closed"}
+              disabled={
+                busy ||
+                !!error ||
+                (!controls.trackSelection && !!(controls.selectionBlock ?? controls.submissionBlock))
+              }
+              change={trigger => toggle("trackSelection", !controls.trackSelection, trigger)}
             />
             <Switch
-              label="Submissions"
-              open={controls.submissions}
-              status={controls.submissions ? "Enabled for scheduled windows" : "Paused"}
-              disabled={busy || !!error || (!controls.submissions && !!controls.submissionBlock)}
-              change={trigger => toggle("submissions", !controls.submissions, trigger)}
+              label="Final submissions"
+              open={controls.finalSubmissions}
+              status={controls.finalSubmissions ? "Open" : "Closed"}
+              disabled={
+                busy ||
+                !!error ||
+                (!controls.finalSubmissions && !!(controls.finalBlock ?? controls.submissionBlock))
+              }
+              change={trigger => toggle("finalSubmissions", !controls.finalSubmissions, trigger)}
             />
           </div>
         </header>
@@ -272,7 +281,9 @@ export default function Dashboard({
         )}
         <p className={s.notice}>
           {controls.submissionBlock ||
-            "The submissions switch controls both stages within their scheduled windows."}
+            (controls.trackSelection || controls.finalSubmissions
+              ? "Submissions link is live in the site navbar. Turn both switches off to hide it and close new submissions."
+              : "Both stages are closed. Turn on Track selection or Final submissions to show the Submissions link in the navbar.")}
         </p>
         <section className={s.metrics} aria-label="Overview">
           {[
