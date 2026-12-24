@@ -1,5 +1,9 @@
 "use client";
 
+import ActionConfirmation, { useActionConfirmation } from "@/components/ui/ActionConfirmation/ActionConfirmation";
+import { getToken } from "@/lib/auth/token";
+
+import { getErrorMessage } from '@/lib/utils/errors';
 import { useState } from 'react';
 import styles from './InvitationCard.module.scss';
 import { Invitation } from '@/types';
@@ -11,6 +15,7 @@ interface Props {
 }
 
 export default function InvitationCard({ invitation, onAccept, onReject }: Props) {
+    const { requestConfirmation, confirmationProps } = useActionConfirmation(getToken);
     const [isProcessing, setIsProcessing] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -20,25 +25,21 @@ export default function InvitationCard({ invitation, onAccept, onReject }: Props
 
         try {
             await onAccept(invitation.id);
-        } catch (err: any) {
-            setError(err.response?.data?.message || err.message || 'Failed to accept invitation');
+        } catch (err) {
+            setError(getErrorMessage(err));
         } finally {
             setIsProcessing(false);
         }
     };
 
     const handleReject = async () => {
-        if (!confirm('Are you sure you want to reject this invitation?')) {
-            return;
-        }
-
         setIsProcessing(true);
         setError(null);
 
         try {
             await onReject(invitation.id);
-        } catch (err: any) {
-            setError(err.response?.data?.message || err.message || 'Failed to reject invitation');
+        } catch (err) {
+            setError(getErrorMessage(err));
         } finally {
             setIsProcessing(false);
         }
@@ -69,12 +70,20 @@ export default function InvitationCard({ invitation, onAccept, onReject }: Props
                 </button>
                 <button
                     className={`${styles.button} ${styles.rejectButton}`}
-                    onClick={handleReject}
+                    onClick={event => requestConfirmation(event.currentTarget, {
+                        title: 'Reject invitation?',
+                        description: `You will decline the invitation to join ${teamName}.`,
+                        confirmLabel: 'Reject invitation',
+                        destructive: true,
+                        onConfirm: handleReject,
+                    })}
                     disabled={isProcessing}
                 >
                     REJECT
                 </button>
             </div>
+
+            <ActionConfirmation {...confirmationProps} confirmDisabled={isProcessing} />
 
             {error && (
                 <div className={styles.error} role="alert">{error}</div>

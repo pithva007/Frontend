@@ -1,5 +1,8 @@
 "use client";
 
+import ActionConfirmation, { useActionConfirmation } from "@/components/ui/ActionConfirmation/ActionConfirmation";
+import { getToken } from "@/lib/auth/token";
+
 import { MAX_TEAM_SIZE } from '@/lib/config/team';
 import { useState } from 'react';
 import { User } from '@/types';
@@ -16,14 +19,11 @@ interface MemberListProps {
 }
 
 export default function MemberList({ members, leaderId, isUserLeader, canEdit, onMemberRemoved }: MemberListProps) {
+    const { requestConfirmation, confirmationProps } = useActionConfirmation(getToken);
     const [removing, setRemoving] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
 
     const handleRemove = async (memberId: string) => {
-        if (!confirm('Are you sure you want to remove this member from the team?')) {
-            return;
-        }
-
         setRemoving(memberId);
         setError(null);
 
@@ -54,8 +54,10 @@ export default function MemberList({ members, leaderId, isUserLeader, canEdit, o
                     Team Members ({members.length}/{MAX_TEAM_SIZE})
                 </h3>
 
+                <ActionConfirmation {...confirmationProps} confirmDisabled={!canEdit || !isUserLeader || !!removing} />
+
                 {error && (
-                    <div className={styles.errorBanner}>
+                    <div role="alert" className={styles.errorBanner}>
                         {error}
                     </div>
                 )}
@@ -98,8 +100,14 @@ export default function MemberList({ members, leaderId, isUserLeader, canEdit, o
 
                             {isUserLeader && member.id !== leaderId && canEdit && (
                                 <button
-                                    onClick={() => handleRemove(member.id)}
-                                    disabled={removing === member.id}
+                                    onClick={event => requestConfirmation(event.currentTarget, {
+                                        title: 'Remove team member?',
+                                        description: `${member.fullName} will lose access to this team.`,
+                                        confirmLabel: 'Remove member',
+                                        destructive: true,
+                                        onConfirm: () => handleRemove(member.id),
+                                    })}
+                                    disabled={removing !== null}
                                     className={styles.memberRemove}
                                 >
                                     {removing === member.id ? 'Removing...' : 'Remove'}

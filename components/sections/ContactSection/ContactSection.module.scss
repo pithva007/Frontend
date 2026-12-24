@@ -38,12 +38,7 @@
     font-weight: 700;
     text-align: center;
     color: #ffffff;
-    /* Neon Glow Effect */
-    text-shadow:
-        0 0 10px rgba(255, 255, 255, 0.8),
-        0 0 20px rgba(255, 255, 255, 0.5),
-        0 0 30px $primary;
-
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
 }
 
 .contactContainer {

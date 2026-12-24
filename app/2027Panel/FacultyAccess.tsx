@@ -1,4 +1,6 @@
 "use client";
+
+import ActionConfirmation, { useActionConfirmation } from "@/components/ui/ActionConfirmation/ActionConfirmation";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Starfield from "@/components/ui/Starfield/Starfield";
@@ -33,6 +35,7 @@ export default function FacultyAccess() {
   // Keep the faculty credential in memory, separate from the participant session.
   const credential = useRef("");
   const current = useRef<AbortController | null>(null);
+  const { requestConfirmation, dismissConfirmation, confirmationProps } = useActionConfirmation(() => credential.current);
   const [overview, setOverview] = useState<Overview | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -62,6 +65,7 @@ export default function FacultyAccess() {
     }
   }
   function logout() {
+    dismissConfirmation();
     current.current?.abort();
     current.current = null;
     void fetch(api + "/logout", {
@@ -115,6 +119,7 @@ export default function FacultyAccess() {
       const status = e instanceof Response ? e.status : 0;
       const accessUnavailable = status === 401 || status === 403 || status === 404;
       if (accessUnavailable || !overview) {
+        dismissConfirmation();
         credential.current = "";
         setOverview(null);
       }
@@ -180,24 +185,30 @@ export default function FacultyAccess() {
       </main>
     );
   return (
-    <Dashboard
-      overview={overview}
-      logout={logout}
-      busy={busy}
-      error={error}
-      refresh={() => refresh()}
-      toggle={(field, open) => {
-        const subject =
-          field === "registration"
-            ? "registration"
-            : "track selection and final submissions within scheduled windows";
-        if (
-          window.confirm(
-            `${open ? "Enable" : "Pause"} ${subject} for all participants?`,
-          )
-        )
-          void refresh({ field, open, revision: overview.controls.revision });
-      }}
-    />
+    <>
+      <Dashboard
+        overview={overview}
+        logout={logout}
+        busy={busy}
+        error={error}
+        refresh={() => refresh()}
+        toggle={(field, open, trigger) => {
+          const subject = field === "registration" ? "registration" : "submissions";
+          const action = open ? "Enable" : "Pause";
+          const description = field === "registration"
+            ? (open ? "Participants will be able to register." : "Participants will be unable to start or complete registration.")
+            : (open ? "Eligible team leaders can act within the scheduled submission windows."
+              : "Team leaders will be unable to select tracks or submit projects. Existing receipts remain available.");
+          requestConfirmation(trigger, {
+            title: `${action} ${subject}?`,
+            description,
+            confirmLabel: `${action} ${subject}`,
+            destructive: !open,
+            onConfirm: () => { void refresh({ field, open, revision: overview.controls.revision }); },
+          });
+        }}
+      />
+      <ActionConfirmation {...confirmationProps} confirmDisabled={busy || !!error} />
+    </>
   );
 }

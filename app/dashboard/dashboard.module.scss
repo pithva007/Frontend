@@ -575,3 +575,12 @@ $dashboard-font: var(--font-nunito), -apple-system, BlinkMacSystemFont, "Segoe U
   text-align: center;
   font-family: $dashboard-font;
 }
+
+.actionError {
+  padding: 0.7rem 0.85rem;
+  border: 1px solid #a96577;
+  border-radius: 0.6rem;
+  background: #342539;
+  color: #ffd3d8;
+  overflow-wrap: anywhere;
+}

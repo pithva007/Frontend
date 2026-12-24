@@ -1,5 +1,7 @@
 "use client";
 
+import ActionConfirmation, { useActionConfirmation } from "@/components/ui/ActionConfirmation/ActionConfirmation";
+
 import { MAX_TEAM_SIZE, teamCapacity } from '@/lib/config/team';
 import { useEventStatus } from '@/lib/api/useEventStatus';
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
@@ -42,6 +44,8 @@ export default function DashboardPage() {
     const [isInviting, setIsInviting] = useState(false);
     const [showRulebook, setShowRulebook] = useState(false);
     const [showTeamGuide, setShowTeamGuide] = useState(false);
+    const { requestConfirmation, confirmationProps } = useActionConfirmation(getToken);
+    const [deleteError, setDeleteError] = useState<string | null>(null);
     const [isDeletingTeam, setIsDeletingTeam] = useState(false);
 
     useLayoutEffect(() => {
@@ -173,7 +177,7 @@ export default function DashboardPage() {
     };
 
     const handleDeleteTeam = async () => {
-        if (!confirm('Are you sure you want to delete the team? This cannot be undone. All members will be removed from the team.')) return;
+        setDeleteError(null);
         setIsDeletingTeam(true);
         try {
             await deleteTeam();
@@ -183,7 +187,7 @@ export default function DashboardPage() {
             await loadData(); // refresh user state (clears teamId & isTeamLeader)
         } catch (error) {
             console.error('Failed to delete team:', error);
-            alert('Failed to delete team. Please try again.');
+            setDeleteError('Failed to delete the team. ' + getErrorMessage(error));
         } finally {
             setIsDeletingTeam(false);
         }
@@ -404,7 +408,13 @@ export default function DashboardPage() {
                                                 {user.isTeamLeader && teamsOpen && (
                                                     <button
                                                         type="button"
-                                                        onClick={handleDeleteTeam}
+                                                        onClick={event => requestConfirmation(event.currentTarget, {
+                                                            title: 'Delete team?',
+                                                            description: `Deleting ${team.name} permanently disbands the team and removes all members.`,
+                                                            confirmLabel: 'Delete team',
+                                                            destructive: true,
+                                                            onConfirm: handleDeleteTeam,
+                                                        })}
                                                         className={styles.deleteTeamButton}
                                                         disabled={isDeletingTeam}
                                                     >
@@ -419,6 +429,8 @@ export default function DashboardPage() {
                                                 )}
                                             </div>
                                         )}
+
+                                        {deleteError && <p role="alert" className={styles.actionError}>{deleteError}</p>}
 
                                         <div className={styles.teamStatusBox}>
                                             {isInviting && canInvite ? (
@@ -512,6 +524,8 @@ export default function DashboardPage() {
                     </div>
                 </div>
             </div>
+
+            <ActionConfirmation {...confirmationProps} confirmDisabled={!team || !user.isTeamLeader || !teamsOpen || isDeletingTeam} />
 
             <TeamCreationModal
                 isOpen={showCreateTeamModal}
