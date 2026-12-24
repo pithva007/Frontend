@@ -7,6 +7,7 @@ import { NavItem } from "@/types";
 import { useAuthStore } from "@/lib/stores/authStore";
 import { reloadSession, TOKEN_KEY } from "@/lib/auth/token";
 import { MENTORS_SECTION_ENABLED } from "@/lib/config/mentors";
+import { useEventStatus } from "@/lib/api/useEventStatus";
 
 const baseNavItems: NavItem[] = [
   //{ label: 'TRACKS', href: '/tracks' },
@@ -19,6 +20,7 @@ export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { isAuthenticated, checkAuth, logout } = useAuthStore();
   const pathname = usePathname();
+  const { status: eventStatus } = useEventStatus(pathname !== "/2027Panel");
   const toggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -45,9 +47,10 @@ export default function Header() {
 
   if (pathname === "/2027Panel") return null;
 
-  // Build nav items dynamically based on auth status
+  // Build nav items dynamically based on auth status and live submission stage
   const navItems = [
     ...baseNavItems,
+    ...(eventStatus?.submissionsOpen ? [{ label: "SUBMISSIONS", href: "/submissions" }] : []),
     isAuthenticated
       ? { label: "DASHBOARD", href: "/dashboard" }
       : { label: "REGISTER", href: "/register" },

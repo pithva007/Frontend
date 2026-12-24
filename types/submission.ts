@@ -44,8 +44,10 @@ export interface CurrentSubmission {
 
 export interface SubmissionView {
   serverTime: string;
-  windows: SubmissionWindows;
+  windows: SubmissionWindows | null;
   paused: boolean;
+  selectionOpen?: boolean;
+  finalOpen?: boolean;
   reason: SubmissionReason | null;
   team: SubmissionTeam | null;
   tracks: AvailableTrack[];

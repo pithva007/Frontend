@@ -6,7 +6,16 @@ const overview = {
     registrations: 0,
     teams: [],
     tracks: [],
-    controls: { registration: true, submissions: true, revision: 0, submissionBlock: block },
+    controls: {
+        registration: true,
+        trackSelection: true,
+        finalSubmissions: false,
+        submissions: true,
+        revision: 0,
+        submissionBlock: block,
+        selectionBlock: block,
+        finalBlock: block,
+    },
 };
 
 async function signIn(page: Page) {
@@ -17,37 +26,40 @@ async function signIn(page: Page) {
     await page.getByLabel('Email address').fill(overview.faculty);
     await page.getByLabel('Password', { exact: true }).fill('synthetic-password');
     await page.getByRole('button', { name: 'Sign in' }).click();
-    await expect(page.getByRole('switch', { name: 'Submissions' })).toBeVisible();
+    await expect(page.getByRole('switch', { name: 'Track selection' })).toBeVisible();
+    await expect(page.getByRole('switch', { name: 'Final submissions' })).toBeVisible();
+    await expect(page.getByRole('switch', { name: 'Registration' })).toHaveCount(0);
 }
 
-test('faculty can save a pause while submissions are outside the scheduled window', async ({ page }) => {
+test('faculty can close track selection while submissions are outside the scheduled window', async ({ page }) => {
     const controls = { ...overview.controls };
     await page.route('**/test-api/admin/dashboard', route =>
         route.fulfill({ json: { ...overview, controls } })
     );
     await page.route('**/test-api/admin/controls', async route => {
         expect(route.request().method()).toBe('PATCH');
-        expect(route.request().postDataJSON()).toEqual({ field: 'submissions', open: false, revision: 0 });
+        expect(route.request().postDataJSON()).toEqual({ field: 'trackSelection', open: false, revision: 0 });
+        controls.trackSelection = false;
         controls.submissions = false;
         controls.revision = 1;
         await route.fulfill({ status: 204 });
     });
 
     await signIn(page);
-    const submissions = page.getByRole('switch', { name: 'Submissions' });
+    const trackSelection = page.getByRole('switch', { name: 'Track selection' });
     await expect(page.getByText(block)).toBeVisible();
-    await expect(submissions).toBeChecked();
-    await submissions.click();
-    const confirmation = page.getByRole('dialog', { name: 'Pause submissions?' });
+    await expect(trackSelection).toBeChecked();
+    await trackSelection.click();
+    const confirmation = page.getByRole('dialog', { name: 'Close track selection?' });
     await expect(confirmation.getByRole('button', { name: 'Go back' })).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(confirmation).toBeHidden();
-    await expect(submissions).toBeFocused();
-    await expect(submissions).toBeChecked();
-    await submissions.click();
-    await confirmation.getByRole('button', { name: 'Pause submissions' }).click();
-    await expect(submissions).not.toBeChecked();
-    await expect(submissions).toBeDisabled();
+    await expect(trackSelection).toBeFocused();
+    await expect(trackSelection).toBeChecked();
+    await trackSelection.click();
+    await confirmation.getByRole('button', { name: 'Close track selection' }).click();
+    await expect(trackSelection).not.toBeChecked();
+    await expect(trackSelection).toBeDisabled();
 });
 
 test('transient failures retain the dashboard but disabling faculty access clears it', async ({ page }) => {
@@ -61,12 +73,12 @@ test('transient failures retain the dashboard but disabling faculty access clear
     const refresh = page.getByRole('button', { name: 'Refresh' });
     await refresh.click();
     await expect(page.getByRole('alert').filter({ hasText: 'Faculty access or the event database is unavailable.' })).toBeVisible();
-    await expect(page.getByRole('switch', { name: 'Submissions' })).toBeVisible();
+    await expect(page.getByRole('switch', { name: 'Track selection' })).toBeVisible();
 
     status = 404;
     await refresh.click();
     await expect(page.getByRole('alert').filter({ hasText: 'Faculty access is currently unavailable.' })).toBeVisible();
-    await expect(page.getByRole('switch', { name: 'Submissions' })).toHaveCount(0);
+    await expect(page.getByRole('switch', { name: 'Track selection' })).toHaveCount(0);
     await expect(page.getByText(overview.faculty)).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
 });
