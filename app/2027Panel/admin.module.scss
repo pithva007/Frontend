@@ -386,6 +386,9 @@ $panel: rgba(15, 23, 42, 0.97);
     &:hover,
     &[aria-pressed="true"] {
       color: $gold;
+      i em {
+        background: rgba(247, 209, 138, 0.28);
+      }
       i span {
         background: $gold;
       }
@@ -393,16 +396,29 @@ $panel: rgba(15, 23, 42, 0.97);
   }
   b {
     float: right;
+    font-variant-numeric: tabular-nums;
   }
   i,
+  i em,
   i span {
     display: block;
     height: 6px;
     border-radius: 4px;
   }
   i {
+    position: relative;
+    overflow: hidden;
     background: #263554;
     margin-top: 7px;
+    em,
+    span {
+      position: absolute;
+      inset: 0 auto 0 0;
+      font-style: normal;
+    }
+    em {
+      background: rgba(138, 214, 253, 0.28);
+    }
     span {
       background: linear-gradient(90deg, #6c8df9, #8ad6fd);
     }

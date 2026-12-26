@@ -174,8 +174,7 @@ $dashboard-font: var(--font-nunito), -apple-system, BlinkMacSystemFont, "Segoe U
 }
 
 .rulebookButton,
-.guideButton,
-.submissionButton {
+.guideButton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -206,18 +205,6 @@ $dashboard-font: var(--font-nunito), -apple-system, BlinkMacSystemFont, "Segoe U
   @media (max-width: 640px) {
     flex: 1 1 auto;
     min-height: 44px;
-  }
-}
-
-.submissionButton {
-  border-color: rgba(251, 176, 64, 0.65);
-  color: #fde68a;
-  background: rgba(251, 176, 64, 0.12);
-
-  &:hover {
-    background: rgba(251, 176, 64, 0.22);
-    color: #fffbeb;
-    border-color: #fbb040;
   }
 }
 
@@ -318,6 +305,102 @@ $dashboard-font: var(--font-nunito), -apple-system, BlinkMacSystemFont, "Segoe U
   @media (max-width: 340px) {
     grid-template-columns: 1fr;
   }
+}
+
+.submissionSummaryCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 0.75rem;
+  font-family: $dashboard-font;
+}
+
+.submissionSummaryHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.submissionBadgeSelected,
+.submissionBadgeSubmitted {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-family: $dashboard-font;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.submissionBadgeSelected {
+  color: #fde68a;
+  background: rgba(251, 176, 64, 0.14);
+  border: 1px solid rgba(251, 176, 64, 0.45);
+}
+
+.submissionBadgeSubmitted {
+  color: #bbf7d0;
+  background: rgba(34, 197, 94, 0.14);
+  border: 1px solid rgba(34, 197, 94, 0.45);
+}
+
+.submissionTrackRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.submissionSummaryNote {
+  margin: 0;
+  font-family: $dashboard-font;
+  font-size: 0.9rem;
+  color: #cbd5e1;
+  line-height: 1.4;
+}
+
+.submissionLinksList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.625rem 1rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.2);
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.submissionLinkRow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.submissionLinkValue {
+  font-family: $dashboard-font;
+  font-size: 0.9rem;
+  color: #93c5fd;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+
+  &:hover {
+    color: #bfdbfe;
+  }
+}
+
+.submissionLinkEmpty {
+  font-family: $dashboard-font;
+  font-size: 0.9rem;
+  color: #94a3b8;
 }
 
 .teamMetaItem {
