@@ -37,6 +37,7 @@ export interface SubmissionTeam {
 }
 
 export interface CurrentSubmission {
+  trackName?: string;
   receipt: SubmissionReceipt;
   links: ProjectLinks | null;
   exportState: ExportState;
