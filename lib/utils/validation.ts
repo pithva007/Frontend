@@ -1,4 +1,4 @@
-import { RegistrationData } from '@/types';
+import type { RegistrationData } from '@/types';
 
 export interface ValidationErrors {
     [key: string]: string;
@@ -13,6 +13,8 @@ export const validateRegistrationData = (data: Partial<RegistrationData>): Valid
     // Required fields
     if (!data.fullName?.trim()) {
         errors.fullName = 'Full name is required';
+    } else if (!/^[\p{L}\p{M} .’'-]+$/u.test(data.fullName.trim()) || !/\p{L}/u.test(data.fullName)) {
+        errors.fullName = 'Use letters, spaces, periods, apostrophes or hyphens for your name.';
     }
 
     if (!data.phoneNumber?.trim()) {
@@ -27,34 +29,20 @@ export const validateRegistrationData = (data: Partial<RegistrationData>): Valid
         errors.whatsappNumber = 'Invalid WhatsApp number (10 digits required)';
     }
 
-    if (!data.college?.trim()) {
-        errors.college = 'College is required';
-    }
-
-    if (!data.degree?.trim()) {
-        errors.degree = 'Degree is required';
-    }
-
-    if (!data.branch?.trim()) {
-        errors.branch = 'Branch is required';
-    }
-
     if (!data.graduationYear) {
         errors.graduationYear = 'Graduation year is required';
     } else if (data.graduationYear < 2020 || data.graduationYear > 2030) {
         errors.graduationYear = 'Graduation year must be between 2020 and 2030';
     }
 
-    if (!data.city?.trim()) {
-        errors.city = 'City is required';
-    }
-
-    if (!data.state?.trim()) {
-        errors.state = 'State is required';
-    }
-
-    if (!data.country?.trim()) {
-        errors.country = 'Country is required';
+    for (const field of ['college', 'degree', 'branch', 'city', 'state', 'country'] as const) {
+        const value = data[field]?.trim();
+        const label = field[0].toUpperCase() + field.slice(1);
+        if (!value) {
+            errors[field] = `${label} is required`;
+        } else if (!/\p{L}/u.test(value) || !/^[\p{L}\p{M} .,’'&()/+-]+$/u.test(value)) {
+            errors[field] = `${label} must contain letters. Use no numbers or unsupported symbols.`;
+        }
     }
 
     // Optional URL validation
