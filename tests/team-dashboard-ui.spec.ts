@@ -34,7 +34,7 @@ async function seedToken(page: Page, token = 'synthetic-registered-token') {
     await page.evaluate(([k, v]) => localStorage.setItem(k, v), [TOKEN_KEY, token]);
 }
 
-test('Team Dashboard displays unified Nunito typography, action separation, and permission boundaries', async ({ page }) => {
+test('Team Dashboard displays unified legacy Gaegu typography, action separation, and permission boundaries', async ({ page }) => {
     let isLeader = true;
     let memberCount = 1;
     let invites = [
@@ -92,11 +92,17 @@ test('Team Dashboard displays unified Nunito typography, action separation, and 
     await page.getByRole('button', { name: /Team Dashboard/ }).click();
     await expect(page.getByRole('heading', { name: 'Team Dashboard' })).toBeVisible();
 
-    // Check typography consistency (no monospace or gaegu fallback on emails/badges)
+    // Check typography consistency (unified legacy Gaegu font on emails/badges)
     const fontAudit = await page.evaluate(() => {
+        const findByModuleClass = (name: string) => {
+            const pattern = new RegExp(`(?:_|__)${name}(?:__|$|\\s)`);
+            return Array.from(document.querySelectorAll('[class]')).find((el) =>
+                typeof el.className === 'string' && pattern.test(el.className)
+            ) ?? null;
+        };
         const h1 = document.querySelector('h1');
-        const emailEl = document.querySelector('[class*="__email"]');
-        const badgeEl = document.querySelector('[class*="__pendingBadge"]');
+        const emailEl = findByModuleClass('email');
+        const badgeEl = findByModuleClass('pendingBadge');
         return {
             h1Size: h1 ? getComputedStyle(h1).fontSize : null,
             emailFont: emailEl ? getComputedStyle(emailEl).fontFamily.toLowerCase() : null,
@@ -107,7 +113,7 @@ test('Team Dashboard displays unified Nunito typography, action separation, and 
     expect(fontAudit.h1Size).toBe('32px');
     expect(fontAudit.emailSize).toBe('14px');
     expect(fontAudit.emailFont).not.toContain('monospace');
-    expect(fontAudit.badgeFont).not.toContain('gaegu');
+    expect(fontAudit.badgeFont).toContain('gaegu');
 
     // Leader sees Invite Member, Delete Team, Pending badge & Remove invitation
     await expect(page.getByRole('button', { name: 'Invite Member' })).toBeVisible();
@@ -275,16 +281,21 @@ for (const [width, height] of VIEWPORTS) {
         await expect(page.getByRole('heading', { name: 'Team Dashboard' })).toBeVisible();
 
         const metrics = await page.evaluate((vw) => {
+            const matchModuleClass = (names: string[]) => {
+                const pattern = new RegExp(`(?:_|__)(?:${names.join('|')})(?:__|$|\\s)`);
+                return (el: Element) => typeof el.className === 'string' && pattern.test(el.className);
+            };
             const header = document.querySelector('header')?.getBoundingClientRect();
-            const panel = document.querySelector('[class*="__tempMainPanel"]')?.getBoundingClientRect();
-            const cards = Array.from(document.querySelectorAll('[class*="__memberCard"]'));
+            const isPanel = matchModuleClass(['tempMainPanel']);
+            const isMemberCard = matchModuleClass(['memberCard']);
+            const isCardAction = matchModuleClass(['leaderBadge', 'pendingBadge', 'removeButton']);
+            const panel = Array.from(document.querySelectorAll('[class]')).find(isPanel)?.getBoundingClientRect();
+            const cards = Array.from(document.querySelectorAll('[class]')).filter(isMemberCard);
             const cardsContainActions =
                 cards.length > 0 &&
                 cards.every((card) => {
                     const cBox = card.getBoundingClientRect();
-                    const actions = Array.from(
-                        card.querySelectorAll('[class*="__leaderBadge"], [class*="__pendingBadge"], [class*="__removeButton"]')
-                    );
+                    const actions = Array.from(card.querySelectorAll('[class]')).filter(isCardAction);
                     return actions.every((el) => {
                         const b = el.getBoundingClientRect();
                         return b.left >= cBox.left - 1 && b.right <= cBox.right + 1 && b.bottom <= cBox.bottom + 1;

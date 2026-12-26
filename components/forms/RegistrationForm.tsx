@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, FormEvent } from "react";
 import styles from "./RegistrationForm.module.scss";
 import { RegistrationData } from "@/types";
-import { validateRegistrationData, validateFields, ValidationErrors } from "@/lib/utils/validation";
+import { GRADUATION_YEAR_MAX, GRADUATION_YEAR_MIN, validateRegistrationData, validateFields, ValidationErrors } from "@/lib/utils/validation";
 
 type Step = 1 | 2 | 3 | 4;
 
@@ -128,7 +128,8 @@ export default function RegistrationForm({ userId, onSubmit, loading, error }: P
         name: keyof RegistrationData,
         label: string,
         type = "text",
-        required = true
+        required = true,
+        inputProps: React.InputHTMLAttributes<HTMLInputElement> = {}
     ) => (
         <div
             className={`${styles.inputGroup} ${validationErrors[name] ? styles.errorLine : ""
@@ -146,9 +147,19 @@ export default function RegistrationForm({ userId, onSubmit, loading, error }: P
                     aria-invalid={!!validationErrors[name]}
                     aria-describedby={validationErrors[name] ? name + '-error' : undefined}
                     type={type}
-                    value={formData[name] || ""}
+                    value={formData[name] ?? ""}
                     onChange={handleChange}
+                    onBlur={() => {
+                        const fieldErrors = validateFields(formData, [name]);
+                        setValidationErrors(prev => {
+                            const next = { ...prev };
+                            if (fieldErrors[name]) next[name] = fieldErrors[name];
+                            else delete next[name];
+                            return next;
+                        });
+                    }}
                     className={styles.deviceInput}
+                    {...inputProps}
                 />
                 {validationErrors[name] && (
                     <p id={name + '-error'} role="alert" className={styles.fieldError}>{validationErrors[name]}</p>
@@ -178,8 +189,8 @@ export default function RegistrationForm({ userId, onSubmit, loading, error }: P
             <form id="participant-registration" ref={formRef} className={styles.formBody} onSubmit={submit} noValidate>
                 {currentStep === 1 && (
                     <>
-                        {deviceInput("fullName", "Full Name")}
-                        {deviceInput("phoneNumber", "Phone Number", "tel")}
+                        {deviceInput("fullName", "Full Name", "text", true, { minLength: 2, maxLength: 100, autoComplete: "name", placeholder: "e.g. Aarav Patel" })}
+                        {deviceInput("phoneNumber", "Phone Number", "tel", true, { maxLength: 15, inputMode: "tel", autoComplete: "tel", placeholder: "e.g. 9876543210" })}
 
                         <div className={styles.choiceLine}>
                             <span className={styles.deviceLabel}>WhatsApp Number Same as Phone Number</span>
@@ -216,32 +227,32 @@ export default function RegistrationForm({ userId, onSubmit, loading, error }: P
                         </div>
 
                         {!whatsappSame &&
-                            deviceInput("whatsappNumber", "WhatsApp Number", "tel")}
+                            deviceInput("whatsappNumber", "WhatsApp Number", "tel", true, { maxLength: 15, inputMode: "tel", autoComplete: "tel", placeholder: "e.g. 9876543210" })}
                     </>
                 )}
 
                 {currentStep === 2 && (
                     <>
-                        {deviceInput("college", "College")}
-                        {deviceInput("degree", "Degree")}
-                        {deviceInput("branch", "Branch")}
-                        {deviceInput("graduationYear", "Graduation Year", "number")}
+                        {deviceInput("college", "College", "text", true, { minLength: 2, maxLength: 150, autoComplete: "organization", placeholder: "e.g. Nirma University" })}
+                        {deviceInput("degree", "Degree", "text", true, { minLength: 2, maxLength: 80, placeholder: "e.g. B.Tech" })}
+                        {deviceInput("branch", "Branch", "text", true, { minLength: 2, maxLength: 100, placeholder: "e.g. Computer Science" })}
+                        {deviceInput("graduationYear", "Graduation Year", "number", true, { min: GRADUATION_YEAR_MIN, max: GRADUATION_YEAR_MAX, step: 1, inputMode: "numeric", placeholder: "e.g. 2027" })}
                     </>
                 )}
 
                 {currentStep === 3 && (
                     <>
-                        {deviceInput("city", "City")}
-                        {deviceInput("state", "State")}
-                        {deviceInput("country", "Country")}
+                        {deviceInput("city", "City", "text", true, { minLength: 2, maxLength: 80, autoComplete: "address-level2", placeholder: "e.g. Ahmedabad" })}
+                        {deviceInput("state", "State", "text", true, { minLength: 2, maxLength: 80, autoComplete: "address-level1", placeholder: "e.g. Gujarat" })}
+                        {deviceInput("country", "Country", "text", true, { minLength: 2, maxLength: 80, autoComplete: "country-name", placeholder: "e.g. India" })}
                     </>
                 )}
 
                 {currentStep === 4 && (
                     <>
-                        {deviceInput("githubUrl", "GitHub", "url", false)}
-                        {deviceInput("linkedinUrl", "LinkedIn", "url", false)}
-                        {deviceInput("portfolioUrl", "Portfolio", "url", false)}
+                        {deviceInput("githubUrl", "GitHub", "url", false, { maxLength: 2048, inputMode: "url", placeholder: "https://github.com/username" })}
+                        {deviceInput("linkedinUrl", "LinkedIn", "url", false, { maxLength: 2048, inputMode: "url", placeholder: "https://www.linkedin.com/in/username" })}
+                        {deviceInput("portfolioUrl", "Portfolio", "url", false, { maxLength: 2048, inputMode: "url", placeholder: "https://your-portfolio.com" })}
                     </>
                 )}
             </form>

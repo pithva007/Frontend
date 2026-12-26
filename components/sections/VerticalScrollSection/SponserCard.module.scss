@@ -80,7 +80,7 @@
 }
 
 .card h3 {
-    font-family: var(--font-space-grotesk);
+    font-family: $font-family-base;
     font-size: 1.5rem;
     font-weight: 700;
     color: $foreground; // Standard text

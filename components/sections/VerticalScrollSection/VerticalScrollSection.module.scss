@@ -95,7 +95,7 @@
     text-align: right;
 
     h2 {
-        font-family: var(--font-space-grotesk);
+        font-family: $font-family-base;
         font-size: 4rem;
         margin-bottom: 1.5rem;
         color: $foreground-inverse; // Switch to white text for dark background

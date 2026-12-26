@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AxiosError } from "axios";
 import { confirmTrack, getSubmissionView, submitProject } from "@/lib/api/submissions";
+import { TEAM_SIZE_RANGE } from "@/lib/config/team";
 import { EVENT_STATUS_REFRESH_EVENT, useEventStatus } from "@/lib/api/useEventStatus";
 import { ensureCurrentSession } from "@/lib/auth/token";
 import { readDraft, saveDraft, type PendingOperation } from "@/lib/submissions/operation";
@@ -14,7 +15,7 @@ import styles from "@/app/dashboard/submission/submission.module.scss";
 const eligibilityMessages = {
   NO_TEAM: "Join or create a team before selecting a track.",
   NO_TEAM_CODE: "Your team needs a team code. Check the Team Dashboard or contact the organizers.",
-  TEAM_SIZE: "Your team needs 2–5 confirmed, registered members.",
+  TEAM_SIZE: `Your team needs ${TEAM_SIZE_RANGE} confirmed, registered members.`,
   INCOMPLETE_ROSTER: "Every confirmed team member must complete their individual registration.",
 };
 

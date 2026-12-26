@@ -4,70 +4,146 @@ export interface ValidationErrors {
     [key: string]: string;
 }
 
+const TEXT_FIELD_RULES: Record<
+    'fullName' | 'college' | 'degree' | 'branch' | 'city' | 'state' | 'country',
+    { label: string; min: number; max: number; pattern: RegExp; requireLetter?: boolean; hint: string }
+> = {
+    fullName: {
+        label: 'Full name',
+        min: 2,
+        max: 100,
+        pattern: /^[\p{L}][\p{L}\s.'-]*$/u,
+        hint: 'use letters, spaces, dots, hyphens, or apostrophes',
+    },
+    college: {
+        label: 'College',
+        min: 2,
+        max: 150,
+        pattern: /^[\p{L}\d][\p{L}\d\s.,'&()/-]*$/u,
+        requireLetter: true,
+        hint: 'include letters and avoid unsupported symbols',
+    },
+    degree: {
+        label: 'Degree',
+        min: 2,
+        max: 80,
+        pattern: /^[\p{L}\d][\p{L}\d\s.,'&()/-]*$/u,
+        requireLetter: true,
+        hint: 'include letters and avoid unsupported symbols',
+    },
+    branch: {
+        label: 'Branch',
+        min: 2,
+        max: 100,
+        pattern: /^[\p{L}\d][\p{L}\d\s.,'&()/+-]*$/u,
+        requireLetter: true,
+        hint: 'include letters and avoid unsupported symbols',
+    },
+    city: {
+        label: 'City',
+        min: 2,
+        max: 80,
+        pattern: /^[\p{L}][\p{L}\s.'-]*$/u,
+        hint: 'use letters, spaces, dots, hyphens, or apostrophes',
+    },
+    state: {
+        label: 'State',
+        min: 2,
+        max: 80,
+        pattern: /^[\p{L}][\p{L}\s.'-]*$/u,
+        hint: 'use letters, spaces, dots, hyphens, or apostrophes',
+    },
+    country: {
+        label: 'Country',
+        min: 2,
+        max: 80,
+        pattern: /^[\p{L}][\p{L}\s.'-]*$/u,
+        hint: 'use letters, spaces, dots, hyphens, or apostrophes',
+    },
+};
+
+export const GRADUATION_YEAR_MIN = 2020;
+export const GRADUATION_YEAR_MAX = 2032;
+
+function validateTextField(
+    field: keyof typeof TEXT_FIELD_RULES,
+    raw: unknown
+): string | undefined {
+    const rule = TEXT_FIELD_RULES[field];
+    if (raw == null) return `${rule.label} is required`;
+    if (typeof raw !== 'string') return `${rule.label} must be text`;
+    const value = raw.trim();
+    if (!value) return `${rule.label} is required`;
+    if (value.length < rule.min || value.length > rule.max) {
+        return `${rule.label} must be between ${rule.min} and ${rule.max} characters`;
+    }
+    if ((rule.requireLetter && !/\p{L}/u.test(value)) || !rule.pattern.test(value)) {
+        return `${rule.label} is invalid (${rule.hint})`;
+    }
+    return undefined;
+}
+
 /**
  * Validate registration form data
  */
 export const validateRegistrationData = (data: Partial<RegistrationData>): ValidationErrors => {
     const errors: ValidationErrors = {};
 
-    // Required fields
-    if (!data.fullName?.trim()) {
-        errors.fullName = 'Full name is required';
-    }
+    (Object.keys(TEXT_FIELD_RULES) as (keyof typeof TEXT_FIELD_RULES)[]).forEach(field => {
+        const message = validateTextField(field, data[field]);
+        if (message) errors[field] = message;
+    });
 
-    if (!data.phoneNumber?.trim()) {
+    if (data.phoneNumber == null || (typeof data.phoneNumber === 'string' && !data.phoneNumber.trim())) {
         errors.phoneNumber = 'Phone number is required';
+    } else if (typeof data.phoneNumber !== 'string') {
+        errors.phoneNumber = 'Phone number must be text';
     } else if (!isValidPhoneNumber(data.phoneNumber)) {
-        errors.phoneNumber = 'Invalid phone number (10 digits required)';
+        errors.phoneNumber = 'Enter a valid 10-digit Indian phone number';
     }
 
-    if (!data.whatsappNumber?.trim()) {
+    if (data.whatsappNumber == null || (typeof data.whatsappNumber === 'string' && !data.whatsappNumber.trim())) {
         errors.whatsappNumber = 'WhatsApp number is required';
+    } else if (typeof data.whatsappNumber !== 'string') {
+        errors.whatsappNumber = 'WhatsApp number must be text';
     } else if (!isValidPhoneNumber(data.whatsappNumber)) {
-        errors.whatsappNumber = 'Invalid WhatsApp number (10 digits required)';
+        errors.whatsappNumber = 'Enter a valid 10-digit Indian WhatsApp number';
     }
 
-    if (!data.college?.trim()) {
-        errors.college = 'College is required';
-    }
-
-    if (!data.degree?.trim()) {
-        errors.degree = 'Degree is required';
-    }
-
-    if (!data.branch?.trim()) {
-        errors.branch = 'Branch is required';
-    }
-
-    if (!data.graduationYear) {
+    const rawYear = data.graduationYear as unknown;
+    const yearStr = typeof rawYear === 'number' && Number.isInteger(rawYear)
+        ? String(rawYear)
+        : typeof rawYear === 'string'
+            ? rawYear.trim()
+            : '';
+    if (!yearStr) {
         errors.graduationYear = 'Graduation year is required';
-    } else if (data.graduationYear < 2020 || data.graduationYear > 2030) {
-        errors.graduationYear = 'Graduation year must be between 2020 and 2030';
+    } else if (!/^\d{4}$/.test(yearStr)) {
+        errors.graduationYear = `Graduation year must be a 4-digit year (${GRADUATION_YEAR_MIN}–${GRADUATION_YEAR_MAX})`;
+    } else {
+        const yearNum = Number(yearStr);
+        if (yearNum < GRADUATION_YEAR_MIN || yearNum > GRADUATION_YEAR_MAX) {
+            errors.graduationYear = `Graduation year must be between ${GRADUATION_YEAR_MIN} and ${GRADUATION_YEAR_MAX}`;
+        }
     }
 
-    if (!data.city?.trim()) {
-        errors.city = 'City is required';
+    // Optional URL validation (must be string when provided)
+    if (data.githubUrl != null && data.githubUrl !== '') {
+        if (typeof data.githubUrl !== 'string' || !isValidUrl(data.githubUrl, /^(www\.)?github\.com$/)) {
+            errors.githubUrl = 'Enter a valid link on github.com';
+        }
     }
 
-    if (!data.state?.trim()) {
-        errors.state = 'State is required';
+    if (data.linkedinUrl != null && data.linkedinUrl !== '') {
+        if (typeof data.linkedinUrl !== 'string' || !isValidUrl(data.linkedinUrl, /^(?:[a-z]{2}\.|www\.)?linkedin\.com$/)) {
+            errors.linkedinUrl = 'Enter a valid link on linkedin.com';
+        }
     }
 
-    if (!data.country?.trim()) {
-        errors.country = 'Country is required';
-    }
-
-    // Optional URL validation
-    if (data.githubUrl && !isValidUrl(data.githubUrl, /^(www\.)?github\.com$/)) {
-        errors.githubUrl = 'Enter a link on github.com';
-    }
-
-    if (data.linkedinUrl && !isValidUrl(data.linkedinUrl, /^(?:[a-z]{2}\.|www\.)?linkedin\.com$/)) {
-        errors.linkedinUrl = 'Enter a link on linkedin.com';
-    }
-
-    if (data.portfolioUrl && !isValidUrl(data.portfolioUrl)) {
-        errors.portfolioUrl = 'Invalid portfolio URL';
+    if (data.portfolioUrl != null && data.portfolioUrl !== '') {
+        if (typeof data.portfolioUrl !== 'string' || !isValidUrl(data.portfolioUrl)) {
+            errors.portfolioUrl = 'Invalid portfolio URL';
+        }
     }
 
     return errors;
@@ -121,13 +197,8 @@ export const validateFields = (data: Partial<RegistrationData>, fields: (keyof R
  * Accepts: 10 digits starting with 6-9
  */
 const isValidPhoneNumber = (phone: string): boolean => {
-    // Remove spaces, hyphens, and parentheses
     const cleaned = phone.replace(/[\s\-()]/g, '');
-
-    // Check for valid Indian phone number patterns (after stripping +91 or 0)
-    // Must be 10 digits starting with [6-9]
     const phoneRegex = /^(\+91|0)?([6-9]\d{9})$/;
-
     return phoneRegex.test(cleaned);
 };
 
