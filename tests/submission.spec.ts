@@ -69,7 +69,7 @@ async function openSubmission(page: Page, options: { member?: boolean; selected?
     await page.goto('/contact');
     await page.evaluate(() => localStorage.setItem('hackamined_2_0_token', 'synthetic-submission-session'));
     await page.goto('/dashboard/submission');
-    await verifyTeamId(page, '1042');
+    if (!(options.selected && options.member)) await verifyTeamId(page, '1042');
     return requests;
 }
 
@@ -102,7 +102,6 @@ test('leader selects a track, validates links, submits and cannot resubmit', asy
     expect(requests).toHaveLength(1);
     expect(JSON.parse(requests[0].body)).toEqual({ teamCode: '1042', expectedRevision: 1, ...links });
     await page.reload();
-    await verifyTeamId(page);
     await expect(page.getByRole('heading', { name: 'Project accepted' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Edit submission' })).toHaveCount(0);
 });

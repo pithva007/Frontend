@@ -65,12 +65,25 @@ function errorMessage(error: unknown) {
   return message || "The request could not be completed. Please try again.";
 }
 
+function resolveTrackName(view: SubmissionView) {
+  const submission = view.submission;
+  if (!submission) return "";
+  return submission.trackName
+    || view.tracks.find(track => track.id === submission.receipt.trackId)?.name
+    || submission.receipt.trackId;
+}
+
 function phaseNotice(view: SubmissionView) {
   if (view.submission?.receipt.status === "SUBMITTED") {
     return "Your team has completed its submission. Resubmission and edits are locked for all team members.";
   }
   if (view.reason) return eligibilityMessages[view.reason] || "Check your team eligibility.";
-  if (view.team?.role === "MEMBER") return "Your team leader handles track selection and project submission. You can view the current submission here.";
+  if (view.team?.role === "MEMBER") {
+    if (view.submission && !view.finalOpen && !view.windows) {
+      return "Your track is confirmed. Final project submissions are not open yet. Your team leader will submit once organizers open it.";
+    }
+    return "Your team leader handles track selection and project submission. You can view the current submission here.";
+  }
   if (!view.windows) {
     if (!view.submission) {
       return view.selectionOpen
@@ -127,7 +140,7 @@ function Deadline({ view }: { view: SubmissionView }) {
 
 function TeamSummary({ view, verified, refresh, busy }: { view: SubmissionView; verified: boolean; refresh: () => void; busy: boolean }) {
   const { team, submission } = view;
-  const trackName = submission && (view.tracks.find(track => track.id === submission.receipt.trackId)?.name || submission.receipt.trackId);
+  const trackName = submission && resolveTrackName(view);
   return (
     <aside className={styles.summary}>
       <div className={styles.summaryTop}>
@@ -192,7 +205,7 @@ function Receipt({ view, onEdit, actionDisabled }: { view: SubmissionView; onEdi
       </div>
       <dl className={styles.receiptDetails}>
         <div><dt>Submission ID</dt><dd>{receipt.submissionId}</dd></div>
-        <div><dt>Confirmed track</dt><dd>{view.tracks.find(track => track.id === receipt.trackId)?.name || receipt.trackId}</dd></div>
+        <div><dt>Confirmed track</dt><dd>{resolveTrackName(view)}</dd></div>
         <div><dt>Accepted at</dt><dd>{formatTime(receipt.acceptedAt)}</dd></div>
         <div><dt>Revision</dt><dd>{receipt.revision}</dd></div>
       </dl>
@@ -540,7 +553,11 @@ export default function SubmissionWorkspace({ initialView, scope, sessionToken, 
   const revisionChanged = (editing || dirty) && currentRevision !== expectedRevision;
   const visibleTracks = view.tracks.filter(track => (track.name + " " + track.id).toLowerCase().includes(search.toLowerCase()));
   const selectedTrack = view.tracks.find(track => track.id === trackId);
-  const isVerified = teamVerified || !!pending || !!view.reason;
+  const canViewReadOnly = Boolean(
+    view.submission &&
+    (view.team?.role === "MEMBER" || view.submission.receipt.status === "SUBMITTED" || !view.canSubmit)
+  );
+  const isVerified = teamVerified || !!pending || !!view.reason || canViewReadOnly;
 
   return (
     <>
@@ -698,7 +715,7 @@ export default function SubmissionWorkspace({ initialView, scope, sessionToken, 
             <><p>Once confirmed, your team cannot switch tracks.</p><div className={styles.reviewTrack}><span>{view.team?.name}</span><strong>{selectedTrack?.name}</strong><small>{selectedTrack?.id}</small></div></>
           ) : (
             <><p>Check the four links before confirming. Once submitted, no team member can resubmit or edit.</p>
-              <div className={styles.reviewContext}>{view.team?.name} · {view.tracks.find(track => track.id === view.submission?.receipt.trackId)?.name || view.submission?.receipt.trackId}</div>
+              <div className={styles.reviewContext}>{view.team?.name} · {resolveTrackName(view)}</div>
               <div className={styles.reviewLinks}>{linkFields.map(field => <div key={field.key}><span>{field.label}</span><ProjectLinkDisplay value={links[field.key]} valid={!validateLink(field.key, links[field.key])} /></div>)}</div></>
           )}
           {!viewFresh && review !== "discard" && <p role="alert" className={styles.alert}>Submission status must be refreshed before confirming. Close this dialog and refresh status.</p>}
