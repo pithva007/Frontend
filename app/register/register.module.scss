@@ -90,17 +90,14 @@
 /* -------------------------------------------------- */
 
 .year {
-  font-family: $font-family-base;
+  font-family: $font-family-title;
   width: 100%;
-  font-size: 3.5rem;
-  font-weight: 700;
+  font-size: clamp(1.6rem, 5vw, 2.35rem);
+  font-weight: 400;
+  text-wrap: balance;
   color: #f1f5f9;
   margin: 0;
   line-height: 1.1;
-
-  @media (max-width: 768px) {
-    font-size: 2.5rem;
-  }
 }
 
 /* -------------------------------------------------- */
@@ -109,7 +106,7 @@
   font-family: $font-family-base;
   font-size: 1.1rem;
   font-weight: 600;
-  letter-spacing: 0.15em;
+  letter-spacing: 0.04em;
   color: #94a3b8;
   margin-bottom: 2rem;
   margin-top: 0.5rem;
@@ -130,19 +127,14 @@
   gap: 0.5rem;
 
   h2 {
-    font-family: $font-family-base;
-    font-size: 1.8rem;
-    font-weight: 700;
+    font-family: $font-family-title;
+    font-size: clamp(1.25rem, 4vw, 1.5rem);
+    font-weight: 400;
+    text-wrap: balance;
     color: #f1f5f9;
     /* Light text */
     margin-bottom: 0.5rem;
     text-align: center;
-  }
-
-  @media (max-width: 768px) {
-    h2 {
-      font-size: 1.5rem;
-    }
   }
 }
 

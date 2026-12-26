@@ -115,12 +115,28 @@ test('registration shows boxed field errors and an inline server error without l
     const fill = async (values: Record<string, string>) => {
         for (const [id, value] of Object.entries(values)) await page.locator('#' + id).fill(value);
     };
-    await fill({ fullName: 'Test Participant', phoneNumber: '9876543210' });
+    await fill({ fullName: '1234', phoneNumber: '09265732458' });
     await page.getByRole('button', { name: 'YES', exact: true }).click();
     await page.getByRole('button', { name: 'Next →', exact: true }).click();
-    await fill({ college: 'Test University', degree: 'B.Tech', branch: 'CSE', graduationYear: '2027' });
+    await expect(error).toContainText('Use letters');
+    await fill({ fullName: 'A. O’Neil-Patel' });
     await page.getByRole('button', { name: 'Next →', exact: true }).click();
-    await fill({ city: 'Ahmedabad', state: 'Gujarat', country: 'India' });
+    await fill({ college: '234', degree: '343', branch: '453', graduationYear: '2030' });
+    await page.getByRole('button', { name: 'Next →', exact: true }).click();
+    for (const field of ['college', 'degree', 'branch']) {
+        await expect(page.locator('#' + field + '-error')).toContainText('no numbers');
+    }
+    await fill({ college: 'Institute 2', degree: 'B.Tech', branch: 'CSE' });
+    await page.getByRole('button', { name: 'Next →', exact: true }).click();
+    await expect(page.locator('#college-error')).toContainText('no numbers');
+    await fill({ college: 'Institute of Science & Technology' });
+    await page.getByRole('button', { name: 'Next →', exact: true }).click();
+    await fill({ city: '34', state: '345', country: 'India2' });
+    await page.getByRole('button', { name: 'Next →', exact: true }).click();
+    for (const field of ['city', 'state', 'country']) {
+        await expect(page.locator('#' + field + '-error')).toContainText('no numbers');
+    }
+    await fill({ city: 'અમદાવાદ', state: 'ગુજરાત', country: 'India' });
     await page.getByRole('button', { name: 'Next →', exact: true }).click();
     await fill({ githubUrl: 'https://github.com/example' });
     await page.getByRole('button', { name: 'Complete Registration' }).click();
