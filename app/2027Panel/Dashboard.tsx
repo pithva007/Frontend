@@ -198,11 +198,16 @@ export default function Dashboard({
       controls.configuredTracks > controls.preparedTracks);
   const submitted = teams.filter((t) => t.links).length;
   const counts = overview.tracks
-    .map((track) => ({
-      ...track,
-      count: teams.filter((t) => t.trackId === track.id && t.links).length,
-    }))
-    .sort((a, b) => b.count - a.count);
+    .map((track) => {
+      const inTrack = teams.filter((t) => t.trackId === track.id);
+      return {
+        ...track,
+        selected: inTrack.length,
+        submitted: inTrack.filter((t) => t.links).length,
+      };
+    })
+    .sort((a, b) => b.submitted - a.submitted || b.selected - a.selected || a.name.localeCompare(b.name));
+  const maxSelected = Math.max(1, ...counts.map((c) => c.selected));
   const [query, setQuery] = useState("");
   const [track, setTrack] = useState("");
   const [status, setStatus] = useState("");
@@ -262,7 +267,13 @@ export default function Dashboard({
             <Switch
               label="Track selection"
               open={controls.trackSelection}
-              status={controls.trackSelection ? "Open" : "Closed"}
+              status={
+                controls.trackSelection
+                  ? (controls.selectionBlock ?? controls.submissionBlock)
+                    ? "Blocked"
+                    : "Open"
+                  : "Closed"
+              }
               disabled={
                 busy ||
                 !!error ||
@@ -273,7 +284,13 @@ export default function Dashboard({
             <Switch
               label="Final submissions"
               open={controls.finalSubmissions}
-              status={controls.finalSubmissions ? "Open" : "Closed"}
+              status={
+                controls.finalSubmissions
+                  ? (controls.finalBlock ?? controls.submissionBlock)
+                    ? "Blocked"
+                    : "Open"
+                  : "Closed"
+              }
               disabled={
                 busy ||
                 !!error ||
@@ -298,9 +315,11 @@ export default function Dashboard({
             {controls.submissionBlock ||
               (needsPrepare
                 ? `${controls.preparedTracks} of ${controls.configuredTracks} configured tracks are prepared.`
-                : controls.trackSelection || controls.finalSubmissions
+                : (controls.trackSelection && !controls.selectionBlock) || (controls.finalSubmissions && !controls.finalBlock)
                   ? "Submissions link is live in the site navbar. Turn both switches off to hide it and close new submissions."
-                  : "Both stages are closed. Turn on Track selection or Final submissions to show the Submissions link in the navbar.")}
+                  : controls.trackSelection || controls.finalSubmissions
+                    ? (controls.selectionBlock ?? controls.finalBlock ?? "Both stages are currently blocked.")
+                    : "Both stages are closed. Turn on Track selection or Final submissions to show the Submissions link in the navbar.")}
           </p>
           {needsPrepare && (
             <button
@@ -479,26 +498,26 @@ export default function Dashboard({
             <h2>Submissions by track</h2>
             <p>
               {counts.length
-                ? "Choose a track to filter teams"
+                ? "Submitted / selected · click to filter"
                 : "No tracks configured yet."}
             </p>
             {counts.map((c) => (
               <button
                 key={c.id}
                 aria-pressed={track === c.id}
+                aria-label={`${c.name}: ${c.submitted} submitted of ${c.selected} selected`}
                 onClick={() => {
                   setPage(0);
                   setTrack(c.id === track ? "" : c.id);
                 }}
               >
                 {c.name}
-                <b>{c.count}</b>
+                <b>
+                  {c.submitted} / {c.selected}
+                </b>
                 <i>
-                  <span
-                    style={{
-                      width: (c.count / (counts[0].count || 1)) * 100 + "%",
-                    }}
-                  />
+                  <em style={{ width: (c.selected / maxSelected) * 100 + "%" }} />
+                  <span style={{ width: (c.submitted / maxSelected) * 100 + "%" }} />
                 </i>
               </button>
             ))}
