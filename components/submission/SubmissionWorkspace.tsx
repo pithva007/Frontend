@@ -8,13 +8,14 @@ import { EVENT_STATUS_REFRESH_EVENT, useEventStatus } from "@/lib/api/useEventSt
 import { ensureCurrentSession } from "@/lib/auth/token";
 import { readDraft, saveDraft, type PendingOperation } from "@/lib/submissions/operation";
 import { emptyLinks, linkFields, normalizeLinks, validateLink, validateLinks, type LinkErrors } from "@/lib/submissions/validation";
+import { TEAM_SIZE_RANGE } from "@/lib/config/team";
 import type { ProjectLinks, SubmissionReceipt, SubmissionView } from "@/types/submission";
 import styles from "@/app/dashboard/submission/submission.module.scss";
 
 const eligibilityMessages = {
   NO_TEAM: "Join or create a team before selecting a track.",
   NO_TEAM_CODE: "Your team needs a team code. Check the Team Dashboard or contact the organizers.",
-  TEAM_SIZE: "Your team needs 2–5 confirmed, registered members.",
+  TEAM_SIZE: `Your team needs ${TEAM_SIZE_RANGE} confirmed, registered members.`,
   INCOMPLETE_ROSTER: "Every confirmed team member must complete their individual registration.",
 };
 

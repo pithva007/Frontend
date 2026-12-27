@@ -31,8 +31,8 @@ export const validateRegistrationData = (data: Partial<RegistrationData>): Valid
 
     if (!data.graduationYear) {
         errors.graduationYear = 'Graduation year is required';
-    } else if (data.graduationYear < 2020 || data.graduationYear > 2030) {
-        errors.graduationYear = 'Graduation year must be between 2020 and 2030';
+    } else if (data.graduationYear < 2020 || data.graduationYear > 2032) {
+        errors.graduationYear = 'Graduation year must be between 2020 and 2032';
     }
 
     for (const field of ['college', 'degree', 'branch', 'city', 'state', 'country'] as const) {
