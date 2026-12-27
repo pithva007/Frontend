@@ -4,7 +4,7 @@ import { downloadTeams } from "./exportTeams";
 import Starfield from "@/components/ui/Starfield/Starfield";
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { Team, Overview, Field } from "./FacultyAccess";
 import s from "./admin.module.scss";
 
@@ -63,30 +63,34 @@ function Illustration({ index }: { index: number }) {
 function Switch({
   label,
   open,
-  status,
+  blockReason,
   disabled,
   change,
 }: {
   label: string;
   open: boolean;
-  status?: string;
+  blockReason: string | null;
   disabled: boolean;
   change: (trigger: HTMLButtonElement) => void;
 }) {
+  const reasonId = useId();
   return (
     <button
       disabled={disabled}
       className={s.switch}
       role="switch"
+      data-blocked={open && blockReason ? true : undefined}
+      aria-describedby={blockReason ? reasonId : undefined}
       aria-label={label}
       aria-checked={open}
       onClick={event => change(event.currentTarget)}
     >
       <span>
         {label}
-        <small>{status ?? (open ? "Open" : "Closed")}</small>
+        <small>{open ? (blockReason ? "Blocked" : "Open") : "Closed"}</small>
       </span>
       <i />
+      {blockReason && <span hidden id={reasonId}>{blockReason}</span>}
     </button>
   );
 }
@@ -267,13 +271,7 @@ export default function Dashboard({
             <Switch
               label="Track selection"
               open={controls.trackSelection}
-              status={
-                controls.trackSelection
-                  ? (controls.selectionBlock ?? controls.submissionBlock)
-                    ? "Blocked"
-                    : "Open"
-                  : "Closed"
-              }
+              blockReason={controls.selectionBlock ?? controls.submissionBlock}
               disabled={
                 busy ||
                 !!error ||
@@ -284,13 +282,7 @@ export default function Dashboard({
             <Switch
               label="Final submissions"
               open={controls.finalSubmissions}
-              status={
-                controls.finalSubmissions
-                  ? (controls.finalBlock ?? controls.submissionBlock)
-                    ? "Blocked"
-                    : "Open"
-                  : "Closed"
-              }
+              blockReason={controls.finalBlock ?? controls.submissionBlock}
               disabled={
                 busy ||
                 !!error ||
@@ -337,7 +329,7 @@ export default function Dashboard({
             [
               "Total registrations",
               registrations,
-              `${teams.length} registered teams`,
+              `${teams.length} registered team${teams.length === 1 ? "" : "s"}`,
             ],
             [
               "Total submissions",

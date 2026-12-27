@@ -47,8 +47,11 @@ test('faculty can close track selection while submissions are outside the schedu
 
     await signIn(page);
     const trackSelection = page.getByRole('switch', { name: 'Track selection' });
-    await expect(page.getByText(block)).toBeVisible();
+    await expect(page.getByText(block).filter({ visible: true })).toBeVisible();
     await expect(trackSelection).toBeChecked();
+    await expect(trackSelection).toContainText('Blocked');
+    await expect(trackSelection).toHaveAccessibleDescription(block);
+    await expect(trackSelection).toHaveAttribute('data-blocked', 'true');
     await trackSelection.click();
     const confirmation = page.getByRole('dialog', { name: 'Close track selection?' });
     await expect(confirmation.getByRole('button', { name: 'Go back' })).toBeFocused();
@@ -110,7 +113,7 @@ test('faculty can prepare unprepared tracks from the dashboard', async ({ page }
     });
 
     await signIn(page);
-    await expect(page.getByText('No tracks have been prepared.')).toBeVisible();
+    await expect(page.getByText('No tracks have been prepared.').filter({ visible: true })).toBeVisible();
     await expect(page.getByRole('switch', { name: 'Track selection' })).toBeDisabled();
     const prepareButton = page.getByRole('button', { name: 'Prepare tracks' });
     await prepareButton.click();
