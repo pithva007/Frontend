@@ -62,9 +62,9 @@
 }
 
 .signViewport {
-  // Preserve the normal desktop artwork size, but reduce it for short viewports.
-  // The image and its text remain together without clipping the content layer.
-  width: min(max(1024px, 100%), 160vh);
+  // Leave room for the two leftmost highlight banners on narrow desktop screens.
+  // The artwork and its text scale together, including in short windows.
+  width: min(max(1024px, 100%), 160vh, 86vw);
   flex-shrink: 0;
   display: flex;
   align-items: center;
