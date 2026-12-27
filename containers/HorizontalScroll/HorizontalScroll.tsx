@@ -4,6 +4,7 @@ import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
 
 import { useLayoutEffect, useRef } from "react";
 import Link from "next/link";
+import { animateTimeline } from "@/components/sections/TimelineSection/animateTimeline";
 import { useAuthStore } from "@/lib/stores/authStore";
 import styles from './HorizontalScroll.module.scss';
 
@@ -175,6 +176,11 @@ export default function HorizontalScroll({ children }: HorizontalScrollProps) {
 
         });
 
+        ctx.add("(max-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
+            const section = sectionRef.current?.querySelector<HTMLElement>('[data-scroll-section="timeline"]');
+            if (section && triggerRef.current) animateTimeline(section, triggerRef.current);
+        });
+
         // Desktop Logic
         ctx.add("(min-width: 769px)", () => {
             if (!sectionRef.current || !triggerRef.current) return;
@@ -329,6 +335,11 @@ export default function HorizontalScroll({ children }: HorizontalScrollProps) {
             sections.forEach((section, index) => {
                 const width = section.offsetWidth;
                 const isVertical = section.getAttribute('data-scroll-section') === 'vertical';
+
+                if (section.dataset.scrollSection === "timeline" &&
+                    window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+                    totalVerticalScroll += animateTimeline(section, trigger, tl);
+                }
 
                 // Vertical Scroll Logic (Internal)
                 if (isVertical) {

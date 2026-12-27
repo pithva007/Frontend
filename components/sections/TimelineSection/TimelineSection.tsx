@@ -32,7 +32,7 @@ const timelineEvents: TimelineEvent[] = [
 
 export default function TimelineSection() {
   return (
-    <section className={styles.timelineSection} aria-labelledby="event-timeline">
+    <section className={styles.timelineSection} aria-labelledby="event-timeline" data-scroll-section="timeline">
       <div className={styles.sectionContent}>
         <h2 id="event-timeline" className={styles.sectionTitle}>Event Timeline</h2>
         <ol className={styles.timelineGrid}>

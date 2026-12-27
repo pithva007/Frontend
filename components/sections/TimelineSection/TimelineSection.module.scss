@@ -19,10 +19,14 @@
   text-transform: uppercase;
   text-align: center;
   color: white;
-  margin-bottom: clamp(2.5rem, 7vh, 4rem);
+  margin-bottom: clamp(3.5rem, 9vh, 5.5rem);
 }
 
 .timelineGrid {
+  position: relative;
+  --line: 1;
+  --deck-width: min(36vw, 540px);
+  --deck-height: min(38vh, 350px);
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   --gap: clamp(0.6rem, 1.4vw, 1.25rem);
@@ -31,16 +35,14 @@
 }
 
 @media (min-width: 769px) {
-  .timelineGrid {
-    position: relative;
-  }
-
   .timelineGrid::before {
     content: "";
     position: absolute;
     top: -1.35rem;
     inset-inline: calc(10% - var(--gap) * 0.4);
     height: 1px;
+    transform: scaleX(var(--line));
+    transform-origin: left;
     background: rgba($primary, 0.8);
   }
 }
@@ -52,17 +54,33 @@
 
   .sectionTitle {
     font-size: 1.35rem;
-    margin-bottom: 2rem;
+    margin-bottom: 3.5rem;
   }
 }
 
 @media (max-width: $breakpoint-mobile) {
   .timelineSection {
-    padding: 4rem 5vw;
+    padding: 3rem 5vw;
   }
 
   .timelineGrid {
     grid-template-columns: 1fr;
+    padding-left: 1.5rem;
+    grid-auto-rows: 1fr;
+    --deck-width: 80%;
+    --deck-height: min(210px, 30svh);
     gap: 1rem;
+  }
+
+  .timelineGrid::before {
+    content: "";
+    position: absolute;
+    top: 1.5rem;
+    bottom: 1.5rem;
+    left: 0.5rem;
+    width: 1px;
+    background: rgba($primary, 0.8);
+    transform: scaleY(var(--line));
+    transform-origin: top;
   }
 }
