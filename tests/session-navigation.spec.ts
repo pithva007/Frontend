@@ -16,6 +16,21 @@ async function seedSession(page: Page) {
     await page.evaluate(({ key, token }) => localStorage.setItem(key, token), { key: tokenKey, token: oldToken });
 }
 
+test('the homepage intro offers registration only to signed-out visitors', async ({ page }) => {
+    await page.route('**/test-api/event', route =>
+        route.fulfill({ json: { registrationsOpen: true, teamsOpen: true } })
+    );
+    await page.goto('/');
+    const register = page.getByRole('link', { name: 'Register for HACKaMINeD' });
+    await expect(register).toHaveAttribute('href', '/register');
+
+    await page.evaluate(({ key, token }) => localStorage.setItem(key, token), { key: tokenKey, token: oldToken });
+    await page.reload();
+    await expect(page.getByRole('navigation').getByRole('link', { name: 'Dashboard' })).toHaveAttribute('href', '/dashboard');
+    await expect(register).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Go to dashboard' })).toHaveCount(0);
+});
+
 async function delayOldProfile(context: BrowserContext) {
     let release!: () => void;
     let started!: () => void;

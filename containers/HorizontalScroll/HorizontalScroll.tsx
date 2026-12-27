@@ -507,11 +507,11 @@ export default function HorizontalScroll({ children }: HorizontalScrollProps) {
 
                 {/* Front layer - scales fastest (appears closest) */}
 
-                <div className={styles.introAction}>
-                    <Link href={isAuthenticated ? "/dashboard" : "/register"}>
-                        {isAuthenticated ? "Go to dashboard" : "Register for HACKaMINeD"}
-                    </Link>
-                </div>
+                {!isAuthenticated && (
+                    <div className={styles.introAction}>
+                        <Link href="/register">Register for HACKaMINeD</Link>
+                    </div>
+                )}
 
                 {/* Scroll Indicator */}
                 <div ref={indicatorRef} className={styles.scrollIndicator}>
