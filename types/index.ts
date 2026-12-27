@@ -9,8 +9,6 @@ export interface Track {
 }
 
 export interface TimelineEvent {
-    id: string;
-    number: string;
     title: string;
     date: string;
     description: string;

@@ -1,14 +1,17 @@
-import React from 'react';
-import styles from './TimelineItem.module.scss';
-import { TimelineEvent } from '@/types';
+import type { TimelineEvent } from "@/types";
+import styles from "./TimelineItem.module.scss";
 
-export default function TimelineItem({ number, title, date, description }: TimelineEvent) {
-    return (
-        <div className={`${styles.timelineItem} timeline-item`}>
-            <div className={styles.timeNumber}>{number}</div>
-            <h3 className={styles.title}>{title}</h3>
-            <p className={styles.date}>{date}</p>
-            <p className={styles.description}>{description}</p>
-        </div>
-    );
+const dateFormat = new Intl.DateTimeFormat("en-US", {
+  dateStyle: "long",
+  timeZone: "UTC",
+});
+
+export default function TimelineItem({ title, date, description }: TimelineEvent) {
+  return (
+    <li className={styles.timelineItem}>
+      <time className={styles.date} dateTime={date}>{dateFormat.format(new Date(date))}</time>
+      <h3 className={styles.title}>{title}</h3>
+      <p className={styles.description}>{description}</p>
+    </li>
+  );
 }
