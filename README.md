@@ -82,6 +82,5 @@ Edit `app/page.tsx`
 
 ### Modify Animations
 Check each section's `.tsx` file for GSAP code
-
 ### Update Content
 Each section has its own folder with component + styles
