@@ -3,12 +3,14 @@
 .timelineItem {
   position: relative;
   min-width: 0;
+  perspective: 1000px;
   display: flex;
 }
 
 .card,
 .cover {
   position: relative;
+  backface-visibility: hidden;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -34,6 +36,13 @@
   border-color: #ffda92;
   opacity: 0;
   pointer-events: none;
+}
+
+.timelineItem:not(:first-child) .cover {
+  background:
+    url("/Hackamined Logo White.svg") center / 16% auto no-repeat,
+    radial-gradient(circle at center, transparent 25%, #e0be7e88 25.5%, transparent 26%, transparent 32%, #80b1e444 32.5%, transparent 33%),
+    linear-gradient(145deg, #263f6a, #13213e 46%, #0b1228);
 }
 
 .timelineItem:first-child .cover::after {

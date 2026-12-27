@@ -36,7 +36,10 @@ export default function TimelineSection() {
       <div className={styles.sectionContent}>
         <h2 id="event-timeline" className={styles.sectionTitle}>Event Timeline</h2>
         <div className={styles.track}>
-          <div className={styles.line} data-timeline-line aria-hidden="true" />
+          <div className={styles.route} aria-hidden="true">
+            <div className={styles.line} data-timeline-line />
+            <div className={styles.spark} data-timeline-spark />
+          </div>
           <ol className={styles.timelineGrid}>
             {timelineEvents.map((event, index) => (
               <TimelineItem key={event.date} {...event} first={index === 0} />
