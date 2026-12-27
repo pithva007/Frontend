@@ -572,7 +572,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 | `college` | string | No | | |
 | `degree` | string | No | | |
 | `branch` | string | No | | |
-| `graduationYear` | number | No | Integer 2020-2030 | |
+| `graduationYear` | number | No | Integer 2020-2032 | |
 | `city` | string | No | | |
 | `state` | string | No | | |
 | `country` | string | No | | Defaults to "India" |
