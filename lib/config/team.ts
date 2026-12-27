@@ -1,6 +1,6 @@
 import { Invitation, InvitationStatus, Team } from '@/types';
 
-export const MIN_TEAM_SIZE = 2;
+export const MIN_TEAM_SIZE = 3;
 export const MAX_TEAM_SIZE = 5;
 export const TEAM_SIZE_RANGE = `${MIN_TEAM_SIZE}–${MAX_TEAM_SIZE}`;
 

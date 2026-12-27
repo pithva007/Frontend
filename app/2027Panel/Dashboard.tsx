@@ -4,7 +4,7 @@ import { downloadTeams } from "./exportTeams";
 import Starfield from "@/components/ui/Starfield/Starfield";
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { Team, Overview, Field } from "./FacultyAccess";
 import s from "./admin.module.scss";
 
@@ -63,34 +63,34 @@ function Illustration({ index }: { index: number }) {
 function Switch({
   label,
   open,
-  status,
-  blocked = false,
+  blockReason,
   disabled,
   change,
 }: {
   label: string;
   open: boolean;
-  status?: string;
-  blocked?: boolean;
+  blockReason: string | null;
   disabled: boolean;
   change: (trigger: HTMLButtonElement) => void;
 }) {
+  const reasonId = useId();
   return (
     <button
       disabled={disabled}
       className={s.switch}
       role="switch"
-      data-blocked={blocked && open || undefined}
-      aria-describedby={blocked ? "submission-status" : undefined}
+      data-blocked={open && blockReason ? true : undefined}
+      aria-describedby={blockReason ? reasonId : undefined}
       aria-label={label}
       aria-checked={open}
       onClick={event => change(event.currentTarget)}
     >
       <span>
         {label}
-        <small>{blocked && open ? "Blocked" : status ?? (open ? "Open" : "Closed")}</small>
+        <small>{open ? (blockReason ? "Blocked" : "Open") : "Closed"}</small>
       </span>
       <i />
+      {blockReason && <span hidden id={reasonId}>{blockReason}</span>}
     </button>
   );
 }
@@ -179,25 +179,39 @@ export default function Dashboard({
   overview,
   logout,
   error,
+  notice,
   busy,
   toggle,
   refresh,
+  prepareTracks,
 }: {
   overview: Overview;
   logout: () => void;
   error: string;
+  notice?: string;
   busy: boolean;
   toggle: (field: Field, open: boolean, trigger: HTMLButtonElement) => void;
   refresh: () => void;
+  prepareTracks: (trigger: HTMLButtonElement) => void;
 }) {
   const { teams, registrations, controls, faculty } = overview;
+  const needsPrepare =
+    controls.submissionBlock === "No tracks have been prepared." ||
+    (typeof controls.configuredTracks === "number" &&
+      typeof controls.preparedTracks === "number" &&
+      controls.configuredTracks > controls.preparedTracks);
   const submitted = teams.filter((t) => t.links).length;
   const counts = overview.tracks
-    .map((track) => ({
-      ...track,
-      count: teams.filter((t) => t.trackId === track.id && t.links).length,
-    }))
-    .sort((a, b) => b.count - a.count);
+    .map((track) => {
+      const inTrack = teams.filter((t) => t.trackId === track.id);
+      return {
+        ...track,
+        selected: inTrack.length,
+        submitted: inTrack.filter((t) => t.links).length,
+      };
+    })
+    .sort((a, b) => b.submitted - a.submitted || b.selected - a.selected || a.name.localeCompare(b.name));
+  const maxSelected = Math.max(1, ...counts.map((c) => c.selected));
   const [query, setQuery] = useState("");
   const [track, setTrack] = useState("");
   const [status, setStatus] = useState("");
@@ -255,18 +269,26 @@ export default function Dashboard({
           </div>
           <div className={s.controls}>
             <Switch
-              label="Registration"
-              open={controls.registration}
-              disabled={busy || !!error}
-              change={trigger => toggle("registration", !controls.registration, trigger)}
+              label="Track selection"
+              open={controls.trackSelection}
+              blockReason={controls.selectionBlock ?? controls.submissionBlock}
+              disabled={
+                busy ||
+                !!error ||
+                (!controls.trackSelection && !!(controls.selectionBlock ?? controls.submissionBlock))
+              }
+              change={trigger => toggle("trackSelection", !controls.trackSelection, trigger)}
             />
             <Switch
-              label="Submissions"
-              open={controls.submissions}
-              status={controls.submissions ? "Enabled for scheduled windows" : "Paused"}
-              blocked={!!controls.submissionBlock}
-              disabled={busy || !!error || (!controls.submissions && !!controls.submissionBlock)}
-              change={trigger => toggle("submissions", !controls.submissions, trigger)}
+              label="Final submissions"
+              open={controls.finalSubmissions}
+              blockReason={controls.finalBlock ?? controls.submissionBlock}
+              disabled={
+                busy ||
+                !!error ||
+                (!controls.finalSubmissions && !!(controls.finalBlock ?? controls.submissionBlock))
+              }
+              change={trigger => toggle("finalSubmissions", !controls.finalSubmissions, trigger)}
             />
           </div>
         </header>
@@ -275,10 +297,33 @@ export default function Dashboard({
             {error}
           </p>
         )}
-        <p className={s.notice} id="submission-status">
-          {controls.submissionBlock ||
-            "The submissions switch controls both stages within their scheduled windows."}
-        </p>
+        {notice && (
+          <p className={s.notice} role="status">
+            {notice}
+          </p>
+        )}
+        <div className={s.noticeRow}>
+          <p className={s.notice}>
+            {controls.submissionBlock ||
+              (needsPrepare
+                ? `${controls.preparedTracks} of ${controls.configuredTracks} configured tracks are prepared.`
+                : (controls.trackSelection && !controls.selectionBlock) || (controls.finalSubmissions && !controls.finalBlock)
+                  ? "Submissions link is live in the site navbar. Turn both switches off to hide it and close new submissions."
+                  : controls.trackSelection || controls.finalSubmissions
+                    ? (controls.selectionBlock ?? controls.finalBlock ?? "Both stages are currently blocked.")
+                    : "Both stages are closed. Turn on Track selection or Final submissions to show the Submissions link in the navbar.")}
+          </p>
+          {needsPrepare && (
+            <button
+              type="button"
+              className={s.prepareButton}
+              disabled={busy}
+              onClick={event => prepareTracks(event.currentTarget)}
+            >
+              {busy ? "Preparing…" : "Prepare tracks"}
+            </button>
+          )}
+        </div>
         <section className={s.metrics} aria-label="Overview">
           {[
             [
@@ -445,26 +490,26 @@ export default function Dashboard({
             <h2>Submissions by track</h2>
             <p>
               {counts.length
-                ? "Choose a track to filter teams"
+                ? "Submitted / selected · click to filter"
                 : "No tracks configured yet."}
             </p>
             {counts.map((c) => (
               <button
                 key={c.id}
                 aria-pressed={track === c.id}
+                aria-label={`${c.name}: ${c.submitted} submitted of ${c.selected} selected`}
                 onClick={() => {
                   setPage(0);
                   setTrack(c.id === track ? "" : c.id);
                 }}
               >
                 {c.name}
-                <b>{c.count}</b>
+                <b>
+                  {c.submitted} / {c.selected}
+                </b>
                 <i>
-                  <span
-                    style={{
-                      width: (c.count / (counts[0].count || 1)) * 100 + "%",
-                    }}
-                  />
+                  <em style={{ width: (c.selected / maxSelected) * 100 + "%" }} />
+                  <span style={{ width: (c.submitted / maxSelected) * 100 + "%" }} />
                 </i>
               </button>
             ))}
