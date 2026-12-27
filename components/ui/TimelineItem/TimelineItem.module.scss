@@ -1,62 +1,53 @@
 @use "@/styles/variables.scss" as *;
 
 .timelineItem {
-  --fold: 0;
   position: relative;
   min-width: 0;
   display: flex;
-  align-items: stretch;
-  justify-content: center;
 }
 
-.card {
+.card,
+.cover {
   position: relative;
-  isolation: isolate;
-  overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  flex: none;
-  width: calc(100% + (var(--deck-width) - 100%) * var(--fold));
-  min-height: calc(var(--deck-height) * var(--fold));
+  width: 100%;
   padding: clamp(0.8rem, 1.5vw, 1.5rem);
-  border: 1px solid;
-  background: linear-gradient(145deg, #263f6a, #13213e 46%, #0b1228);
+  border: 1px solid #819cc6;
+  border-radius: 1rem;
+  background:
+    radial-gradient(circle at 85% 108%, transparent 24%, #7bbbf655 24.3%, #599ada12 24.6% 32%, #83b5fe0a 32% 40%, transparent 40%),
+    linear-gradient(145deg, #263f6a, #13213e 46%, #0b1228);
   box-shadow: 0 12px 35px #050a2577;
-  border-color: color-mix(in srgb, #819cc6, #ffda92 calc(100% * var(--fold)));
-  border-radius: calc(1rem + 0.6rem * var(--fold));
-
-  &::before {
-    content: "";
-    position: absolute;
-    inset: auto -15% -32% auto;
-    width: 60%;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    border: 1px solid #7bbbf655;
-    box-shadow: 0 0 0 22px #599ada12, 0 0 0 45px #83b5fe0a;
-    z-index: -1;
-  }
-
-  &::after {
-    content: "";
-    position: absolute;
-    top: 7%;
-    right: 6%;
-    width: min(6vw, 80px);
-    aspect-ratio: 1;
-    background: url("/satellite2.png") center / contain no-repeat;
-    opacity: var(--fold);
-    z-index: -1;
-  }
 }
 
-.timelineItem:not(:first-child) .card > * {
-  opacity: calc(1 - var(--fold));
+.cover {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: min(36vw, 540px);
+  min-height: min(38vh, 350px);
+  padding: clamp(1rem, 2.5vw, 2.5rem);
+  border-radius: 1.6rem;
+  border-color: #ffda92;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.timelineItem:first-child .cover::after {
+  content: "";
+  position: absolute;
+  top: 7%;
+  right: 6%;
+  width: min(6vw, 80px);
+  aspect-ratio: 1;
+  background: url("/satellite2.png") center / contain no-repeat;
+  pointer-events: none;
 }
 
 .date {
-  display: block;
   color: #ffda92;
   font-size: clamp(0.95rem, 1.35vw, 1.25rem);
   font-weight: 700;
@@ -71,34 +62,27 @@
   text-wrap: balance;
 }
 
+.cover .title {
+  font-size: clamp(1.4rem, 2.5vw, 2.2rem);
+}
+
 .description {
   color: #cbd5e1;
   font-size: clamp(0.9rem, 1.15vw, 1.05rem);
   line-height: 1.5;
 }
 
-@media (min-width: 769px) {
-  .card {
-    padding: calc(clamp(0.8rem, 1.5vw, 1.5rem) + 1rem * var(--fold));
-  }
-
-  .title {
-    font-size: calc(clamp(1rem, 1.5vw, 1.35rem) + 0.85rem * var(--fold));
-  }
-
-  .timelineItem::before {
-    content: "";
-    position: absolute;
-    top: -1.65rem;
-    left: 50%;
-    width: 0.65rem;
-    height: 0.65rem;
-    border-radius: 50%;
-    background: #ffda92;
-    transform: translateX(-50%);
-    opacity: calc(1 - var(--fold));
-    box-shadow: 0 0 12px rgba($accent-2, 0.6);
-  }
+.card::after {
+  content: "";
+  position: absolute;
+  top: -1.65rem;
+  left: 50%;
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background: #ffda92;
+  transform: translateX(-50%);
+  box-shadow: 0 0 12px rgba($accent-2, 0.6);
 }
 
 @media (min-width: 769px) and (max-height: 480px) {
@@ -108,7 +92,11 @@
 
   .title {
     margin: 0.4rem 0;
-    font-size: calc(0.95rem + 0.45rem * var(--fold));
+    font-size: 0.95rem;
+  }
+
+  .cover .title {
+    font-size: 1.4rem;
   }
 
   .description {
@@ -118,23 +106,25 @@
 }
 
 @media (max-width: $breakpoint-mobile) {
-  .timelineItem::before {
-    content: "";
-    position: absolute;
+  .cover {
+    top: 0;
+    translate: -50% 0;
+    width: 80%;
+    min-height: min(210px, 30svh);
+  }
+
+  .cover .title {
+    font-size: 1.4rem;
+  }
+
+  .timelineItem:first-child .cover::after {
+    width: 2rem;
+  }
+
+  .card::after {
     top: 1.5rem;
     left: -1.3rem;
     width: 0.6rem;
     height: 0.6rem;
-    border-radius: 50%;
-    background: #ffda92;
-    opacity: calc(1 - var(--fold));
-  }
-
-  .title {
-    font-size: calc(1rem + 0.4rem * var(--fold));
-  }
-
-  .card::after {
-    width: 2rem;
   }
 }

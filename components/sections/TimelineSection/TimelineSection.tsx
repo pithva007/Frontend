@@ -35,11 +35,14 @@ export default function TimelineSection() {
     <section className={styles.timelineSection} aria-labelledby="event-timeline" data-scroll-section="timeline">
       <div className={styles.sectionContent}>
         <h2 id="event-timeline" className={styles.sectionTitle}>Event Timeline</h2>
-        <ol className={styles.timelineGrid}>
-          {timelineEvents.map((event) => (
-            <TimelineItem key={event.date} {...event} />
-          ))}
-        </ol>
+        <div className={styles.track}>
+          <div className={styles.line} data-timeline-line aria-hidden="true" />
+          <ol className={styles.timelineGrid}>
+            {timelineEvents.map((event, index) => (
+              <TimelineItem key={event.date} {...event} first={index === 0} />
+            ))}
+          </ol>
+        </div>
       </div>
     </section>
   );
