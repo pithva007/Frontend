@@ -17,6 +17,7 @@ import type { ProjectLinks } from "@/types/submission";
 import { ensureCurrentSession, getToken } from "@/lib/auth/token";
 
 import TeamStatus from "@/components/dashboard/TeamStatus";
+import TeamSizeIndicator from "@/components/dashboard/TeamSizeIndicator";
 import TeamCreationModal from "@/components/team/TeamCreationModal";
 import TeamCreationForm from "@/components/team/TeamCreationForm";
 import InviteForm from "@/components/team/InviteForm";
@@ -384,61 +385,20 @@ export default function DashboardPage() {
                                                 </span>
                                             </div>
 
-                                            <div className={styles.teamMetaItem}>
+                                            <div className={`${styles.teamMetaItem} ${styles.teamMetaCodeItem}`}>
                                                 <span className={styles.label}>
                                                     Team Code
                                                 </span>
-                                                <span className={styles.value}>
+                                                <span className={`${styles.value} ${styles.teamCodeValue}`}>
                                                     {team.teamCode || 'N/A'}
                                                 </span>
                                             </div>
 
-                                            <div className={styles.teamMetaItem}>
-                                                <span className={styles.label}>
-                                                    Members
-                                                </span>
-                                                <span className={styles.value}>
-                                                    {team.members.length} / {MAX_TEAM_SIZE}{!!capacity?.pending && ` · ${capacity.pending} pending`}
-                                                </span>
-                                            </div>
+                                            <TeamSizeIndicator
+                                                memberCount={team.members.length}
+                                                pendingCount={capacity?.pending ?? 0}
+                                            />
                                         </div>
-
-                                        {((canInvite && !isInviting) || (user.isTeamLeader && teamsOpen)) && (
-                                            <div className={styles.teamActionButtons}>
-                                                {canInvite && !isInviting && (
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setIsInviting(true)}
-                                                        className={styles.inviteButton}
-                                                    >
-                                                        Invite Member
-                                                    </button>
-                                                )}
-
-                                                {user.isTeamLeader && teamsOpen && (
-                                                    <button
-                                                        type="button"
-                                                        onClick={event => requestConfirmation(event.currentTarget, {
-                                                            title: 'Delete team?',
-                                                            description: `Deleting ${team.name} permanently disbands the team and removes all members.`,
-                                                            confirmLabel: 'Delete team',
-                                                            destructive: true,
-                                                            onConfirm: handleDeleteTeam,
-                                                        })}
-                                                        className={styles.deleteTeamButton}
-                                                        disabled={isDeletingTeam}
-                                                    >
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                                            <polyline points="3 6 5 6 21 6" />
-                                                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-                                                            <path d="M10 11v6M14 11v6" />
-                                                            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
-                                                        </svg>
-                                                        {isDeletingTeam ? 'Deleting...' : 'Delete Team'}
-                                                    </button>
-                                                )}
-                                            </div>
-                                        )}
 
                                         {teamSubmission && (
                                             <section className={styles.submissionSummaryCard} aria-label="Team submission status">
@@ -510,6 +470,15 @@ export default function DashboardPage() {
                                                 <>
                                                     <div className={styles.rosterHeader}>
                                                         <h2 className={styles.sectionHeading}>Team Roster</h2>
+                                                        {canInvite && !isInviting && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => setIsInviting(true)}
+                                                                className={styles.inviteButton}
+                                                            >
+                                                                Invite Member
+                                                            </button>
+                                                        )}
                                                     </div>
                                                     <TeamStatus
                                                         team={team}
@@ -574,6 +543,29 @@ export default function DashboardPage() {
                                 )}
 
                                 <div className={styles.footerZone}>
+                                    {team && user.isTeamLeader && teamsOpen && (
+                                        <button
+                                            type="button"
+                                            onClick={event => requestConfirmation(event.currentTarget, {
+                                                title: 'Delete team?',
+                                                description: `Deleting ${team.name} permanently disbands the team and removes all members.`,
+                                                confirmLabel: 'Delete team',
+                                                destructive: true,
+                                                onConfirm: handleDeleteTeam,
+                                            })}
+                                            className={styles.deleteTeamButton}
+                                            disabled={isDeletingTeam}
+                                        >
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                                <polyline points="3 6 5 6 21 6" />
+                                                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                                                <path d="M10 11v6M14 11v6" />
+                                                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                                            </svg>
+                                            {isDeletingTeam ? 'Deleting...' : 'Delete Team'}
+                                        </button>
+                                    )}
+
                                     <button
                                         className={styles.navButton}
                                         onClick={() => {
