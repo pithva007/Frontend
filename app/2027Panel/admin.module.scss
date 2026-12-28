@@ -148,6 +148,7 @@ $panel: rgba(15, 23, 42, 0.97);
   }
   i {
     background: #465473;
+    flex: none;
     width: 40px;
     padding: 3px;
     border-radius: 20px;
@@ -302,6 +303,7 @@ $panel: rgba(15, 23, 42, 0.97);
     background: #1c2d50;
   }
   strong {
+    overflow-wrap: anywhere;
     color: white;
     font-size: 15px;
   }
@@ -386,6 +388,9 @@ $panel: rgba(15, 23, 42, 0.97);
     &:hover,
     &[aria-pressed="true"] {
       color: $gold;
+      i em {
+        background: rgba(247, 209, 138, 0.28);
+      }
       i span {
         background: $gold;
       }
@@ -393,16 +398,29 @@ $panel: rgba(15, 23, 42, 0.97);
   }
   b {
     float: right;
+    font-variant-numeric: tabular-nums;
   }
   i,
+  i em,
   i span {
     display: block;
     height: 6px;
     border-radius: 4px;
   }
   i {
+    position: relative;
+    overflow: hidden;
     background: #263554;
     margin-top: 7px;
+    em,
+    span {
+      position: absolute;
+      inset: 0 auto 0 0;
+      font-style: normal;
+    }
+    em {
+      background: rgba(138, 214, 253, 0.28);
+    }
     span {
       background: linear-gradient(90deg, #6c8df9, #8ad6fd);
     }
@@ -430,6 +448,7 @@ $panel: rgba(15, 23, 42, 0.97);
     font-style: normal;
   }
   h2 {
+    overflow-wrap: anywhere;
     font-size: 23px;
     margin: 6px 0;
   }
@@ -736,5 +755,26 @@ main.login {
     font-weight: 700;
     cursor: pointer;
     &:disabled { opacity: 0.7; cursor: wait; }
+  }
+}
+
+
+.switch[data-blocked] {
+  small { color: $gold; }
+  i { background: #89591d; }
+}
+
+@media (max-width: 420px) {
+  .controls {
+    flex-direction: column;
+    padding: 0 12px;
+  }
+  .switch {
+    width: 100%;
+    padding: 10px 0;
+    + .switch {
+      border-left: 0;
+      border-top: 1px solid $line;
+    }
   }
 }

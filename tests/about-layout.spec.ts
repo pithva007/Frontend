@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-for (const [width, height] of [[844, 390], [1280, 500], [390, 844], [1440, 900], [1024, 768], [320, 740]]) {
+for (const [width, height] of [[769, 800], [874, 730], [844, 390], [1280, 500], [390, 844], [1440, 900], [1024, 768], [320, 740]]) {
     test(`About text remains visible at ${width} × ${height}`, async ({ page }) => {
         await page.setViewportSize({ width, height });
         await page.goto('/');
@@ -22,7 +22,15 @@ for (const [width, height] of [[844, 390], [1280, 500], [390, 844], [1440, 900],
             const copy = Array.from(text.querySelectorAll('p')).map(p => p.getBoundingClientRect());
             const art = image.getBoundingClientRect();
             const nav = document.querySelector('header')!.getBoundingClientRect();
-            return copy.every(rect =>
+            // The SVGs include transparent margins around their visible panels.
+            const banners = Array.from(document.querySelectorAll('[class*=hours], [class*=universities]'));
+            const clearsBanners = innerWidth <= 768 || (
+                banners.length === 2 && banners.every(banner => {
+                    const bounds = banner.getBoundingClientRect();
+                    return art.left + art.width * 0.8 < bounds.left + bounds.width * 0.16;
+                })
+            );
+            return clearsBanners && copy.every(rect =>
                 rect.left >= 0 && rect.right <= innerWidth + 1 &&
                 rect.top >= nav.bottom - 1 && rect.bottom <= innerHeight &&
                 rect.left >= art.left + art.width * 0.24 &&

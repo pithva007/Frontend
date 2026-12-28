@@ -2,8 +2,9 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
 
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { animateTimeline } from "@/components/sections/TimelineSection/animateTimeline";
 import { useAuthStore } from "@/lib/stores/authStore";
 import styles from './HorizontalScroll.module.scss';
 
@@ -26,8 +27,27 @@ export default function HorizontalScroll({ children }: HorizontalScrollProps) {
     const indicatorRef = useRef<HTMLDivElement | null>(null);
     const isAuthenticated = useAuthStore(state => state.isAuthenticated);
 
+    const [viewport, setViewport] = useState(0);
+    const previousProgress = useRef<number | null>(null);
+
+    useLayoutEffect(() => {
+        // ScrollTrigger refreshes positions, but the sequence also stores pixel
+        // distances and durations. Rebuild those together after a window resize.
+        let frame = 0;
+        const resize = () => {
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(() => setViewport(value => value + 1));
+        };
+        window.addEventListener("resize", resize);
+        return () => {
+            window.removeEventListener("resize", resize);
+            cancelAnimationFrame(frame);
+        };
+    }, []);
+
     useLayoutEffect(() => {
         const ctx = gsap.matchMedia();
+        let desktopTrigger: ScrollTrigger | undefined;
 
         ctx.add("(max-width: 768px)", () => {
             if (!sectionRef.current || !triggerRef.current) return;
@@ -156,7 +176,7 @@ export default function HorizontalScroll({ children }: HorizontalScrollProps) {
                 trigger: trigger,
                 start: "top top",
                 end: () => `+=${totalDistance}`,
-                scrub: 1,
+                scrub: 0.18,
                 pin: true,
                 anticipatePin: 1,
                 invalidateOnRefresh: true,
@@ -173,6 +193,11 @@ export default function HorizontalScroll({ children }: HorizontalScrollProps) {
                 }
             });
 
+        });
+
+        ctx.add("(max-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
+            const section = sectionRef.current?.querySelector<HTMLElement>('[data-scroll-section="timeline"]');
+            if (section && triggerRef.current) animateTimeline(section, triggerRef.current);
         });
 
         // Desktop Logic
@@ -330,6 +355,11 @@ export default function HorizontalScroll({ children }: HorizontalScrollProps) {
                 const width = section.offsetWidth;
                 const isVertical = section.getAttribute('data-scroll-section') === 'vertical';
 
+                if (section.dataset.scrollSection === "timeline" &&
+                    window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+                    totalVerticalScroll += animateTimeline(section, trigger, tl);
+                }
+
                 // Vertical Scroll Logic (Internal)
                 if (isVertical) {
                     const vDist = getVerticalDistance(section);
@@ -427,12 +457,12 @@ export default function HorizontalScroll({ children }: HorizontalScrollProps) {
             const portalEndProgress = portalEndTime / totalDuration;
             let portalHidden = false;
 
-            ScrollTrigger.create({
+            desktopTrigger = ScrollTrigger.create({
                 animation: tl,
                 trigger: trigger,
                 start: "top top",
                 end: () => `+=${totalDistance}`,
-                scrub: 1,
+                scrub: 0.18,
                 pin: true,
                 anticipatePin: 1,
                 invalidateOnRefresh: true,
@@ -453,8 +483,20 @@ export default function HorizontalScroll({ children }: HorizontalScrollProps) {
             });
         });
 
-        return () => ctx.revert();
-    }, []);
+        const progress = previousProgress.current;
+        if (desktopTrigger && progress !== null) {
+            // The same pixel offset can point to a different section after resizing.
+            ScrollTrigger.refresh();
+            const { start, end } = desktopTrigger;
+            window.scrollTo({ top: start + progress * (end - start), behavior: "instant" });
+            ScrollTrigger.update();
+        }
+
+        return () => {
+            previousProgress.current = desktopTrigger?.progress ?? null;
+            ctx.revert();
+        };
+    }, [viewport]);
 
     return (
         <main className={styles.scrollSectionOuter}>
@@ -507,11 +549,11 @@ export default function HorizontalScroll({ children }: HorizontalScrollProps) {
 
                 {/* Front layer - scales fastest (appears closest) */}
 
-                <div className={styles.introAction}>
-                    <Link href={isAuthenticated ? "/dashboard" : "/register"}>
-                        {isAuthenticated ? "Go to dashboard" : "Register for HACKaMINeD"}
-                    </Link>
-                </div>
+                {!isAuthenticated && (
+                    <div className={styles.introAction}>
+                        <Link href="/register">Register for HACKaMINeD</Link>
+                    </div>
+                )}
 
                 {/* Scroll Indicator */}
                 <div ref={indicatorRef} className={styles.scrollIndicator}>

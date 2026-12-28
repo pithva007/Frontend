@@ -1,147 +1,51 @@
-"use client";
-import React, { useEffect, useRef } from "react";
-import { gsap } from "gsap";
 import TimelineItem from "@/components/ui/TimelineItem/TimelineItem";
+import type { TimelineEvent } from "@/types";
 import styles from "./TimelineSection.module.scss";
-import { TimelineEvent } from "@/types";
-
-// Toggle to true once the official HackAMined 2.0 schedule is confirmed
-const TIMELINE_ANNOUNCED = false;
 
 const timelineEvents: TimelineEvent[] = [
   {
-    id: "1",
-    number: "01",
-    title: "Registration",
-    date: "Open now",
-    description: "Sign up and form your team",
+    date: "2026-12-28",
+    title: "Registration Opens",
+    description: "Sign up, form your team, and gear up for the hackathon.",
   },
   {
-    id: "2",
-    number: "02",
-    title: "Hacking Begins",
-    date: "To be announced",
-    description: "48 hours of pure innovation",
+    date: "2027-01-27",
+    title: "Kickoff and Hacking Begins",
+    description: "Inauguration, problem statement and track briefing, then coding begins.",
   },
   {
-    id: "3",
-    number: "03",
-    title: "Submissions Close",
-    date: "To be announced",
-    description: "Final push and submit your project",
+    date: "2027-01-28",
+    title: "Build & Mentor Day",
+    description: "Code all day, work with mentors, and meet the judges.",
   },
   {
-    id: "4",
-    number: "04",
-    title: "Evaluation Phase",
-    date: "To be announced",
-    description: "Projects are evaluated by judges",
+    date: "2027-01-29",
+    title: "Submissions & Round 1",
+    description: "Submit your final code. Judges evaluate projects by track in Round 1.",
+  },
+  {
+    date: "2027-01-30",
+    title: "Grand Finale & Results",
+    description: "Track winners are announced. The top 10 teams compete for the Grand Prize.",
   },
 ];
 
 export default function TimelineSection() {
-  const tickerRef = useRef<HTMLDivElement>(null);
-  const gridRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!tickerRef.current) return;
-
-    // Classic GSAP infinite loop for horizontal text (rotated -90deg)
-    // Use xPercent since the text is rotated horizontally
-    const animation = gsap.to(tickerRef.current, {
-      xPercent: -50,
-      repeat: -1,
-      duration: 20,
-      ease: "linear",
-    });
-
-    return () => {
-      animation.kill();
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!TIMELINE_ANNOUNCED || !gridRef.current) return;
-
-    // Staggered reveal for timeline items
-    const items = gridRef.current.querySelectorAll(".timeline-item");
-    if (!items.length) return;
-
-    gsap.fromTo(
-      items,
-      {
-        opacity: 0,
-        y: 60,
-        scale: 0.95,
-      },
-      {
-        opacity: 1,
-        y: 0,
-        scale: 1,
-        duration: 0.8,
-        stagger: 0.15,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: gridRef.current,
-          start: "top 80%",
-          toggleActions: "play none none reverse",
-        },
-      },
-    );
-  }, []);
-
-
   return (
-    <section className={styles.timelineSection}>
+    <section className={styles.timelineSection} aria-labelledby="event-timeline" data-scroll-section="timeline">
       <div className={styles.sectionContent}>
-        <div className={styles.headerContainer}>
-          <h2 className={styles.sectionTitle}>
-            <span className={styles.titleAccent}>EVENT</span>
-            <span className={styles.titleMain}>TIMELINE</span>
-          </h2>
-          {TIMELINE_ANNOUNCED && (
-            <a
-              href="https://drive.google.com/file/d/1_9cdlhFK1oiNkJ2q-trCUIFM1J3lpxnI/view?usp=sharing"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.timelineButton}
-            >
-              View Detailed Inauguration Timeline
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                <polyline points="15 3 21 3 21 9" />
-                <line x1="10" y1="14" x2="21" y2="3" />
-              </svg>
-            </a>
-          )}
-        </div>
-        {TIMELINE_ANNOUNCED ? (
-          <div ref={gridRef} className={styles.timelineGrid}>
-            {timelineEvents.map((event) => (
-              <TimelineItem key={event.id} {...event} />
+        <h2 id="event-timeline" className={styles.sectionTitle}>Event Timeline</h2>
+        <div className={styles.track}>
+          <div className={styles.route} aria-hidden="true">
+            <div className={styles.line} data-timeline-line />
+            <div className={styles.spark} data-timeline-spark />
+          </div>
+          <ol className={styles.timelineGrid}>
+            {timelineEvents.map((event, index) => (
+              <TimelineItem key={event.date} {...event} first={index === 0} />
             ))}
-          </div>
-        ) : (
-          <div className={styles.placeholderCard}>
-            <h3 className={styles.placeholderTitle}>
-              TIMELINE WILL BE ANNOUNCED SOON
-            </h3>
-            <p className={styles.placeholderSubtitle}>
-              The official schedule for HackAMined 2.0 — 2027 will be revealed
-              soon. Stay tuned!
-            </p>
-          </div>
-        )}
+          </ol>
+        </div>
       </div>
     </section>
   );

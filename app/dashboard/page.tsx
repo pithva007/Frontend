@@ -11,10 +11,13 @@ import { getUserProfile } from "@/lib/api/user";
 import { getTeam, deleteTeam } from "@/lib/api/team";
 import { User, Team, Invitation } from "@/types";
 import { getErrorMessage } from "@/lib/utils/errors";
-import { getSubmissionView, isSubmissionsDisabled } from "@/lib/api/submissions";
+import { getSubmissionView } from "@/lib/api/submissions";
+import { linkFields, validateLink } from "@/lib/submissions/validation";
+import type { ProjectLinks } from "@/types/submission";
 import { ensureCurrentSession, getToken } from "@/lib/auth/token";
 
 import TeamStatus from "@/components/dashboard/TeamStatus";
+import TeamSizeIndicator from "@/components/dashboard/TeamSizeIndicator";
 import TeamCreationModal from "@/components/team/TeamCreationModal";
 import TeamCreationForm from "@/components/team/TeamCreationForm";
 import InviteForm from "@/components/team/InviteForm";
@@ -38,7 +41,11 @@ export default function DashboardPage() {
     const [team, setTeam] = useState<Team | null>(null);
     const [teamInvitations, setTeamInvitations] = useState<Invitation[]>([]);
     const [currentView, setCurrentView] = useState<DashboardView>("individual");
-    const [submissionAvailable, setSubmissionAvailable] = useState(false);
+    const [teamSubmission, setTeamSubmission] = useState<{
+        trackName: string;
+        status: "TRACK_SELECTED" | "SUBMITTED";
+        links: ProjectLinks | null;
+    } | null>(null);
     const [teamAction, setTeamAction] = useState<'create' | 'join'>('create');
     const [showCreateTeamModal, setShowCreateTeamModal] = useState(false);
     const [isInviting, setIsInviting] = useState(false);
@@ -106,38 +113,50 @@ export default function DashboardPage() {
         loadData();
     }, [isAuthenticated, isLoading, router, loadData]);
 
+    const currentTeamId = team?.id || team?._id || "";
+    const currentTeamCode = team?.teamCode || "";
+    const submissionsOpenFlag = status?.submissionsOpen;
     useEffect(() => {
-        if (currentView !== "team" || !isAuthenticated) return;
+        if (currentView !== "team" || !isAuthenticated || !currentTeamId) {
+            setTeamSubmission(null);
+            return;
+        }
         const sessionToken = getToken();
         if (!sessionToken) return;
         let active = true;
-        let checking = false;
         const controller = new AbortController();
 
-        const checkSubmissionAvailability = async () => {
-            if (checking) return;
-            checking = true;
+        const loadSubmissionSummary = async () => {
             try {
-                await getSubmissionView(sessionToken, controller.signal);
-                if (active && ensureCurrentSession(sessionToken)) setSubmissionAvailable(true);
-            } catch (err) {
-                if (active && ensureCurrentSession(sessionToken)) {
-                    // The explicit feature gate is independent of submission windows.
-                    setSubmissionAvailable(!isSubmissionsDisabled(err));
+                const view = await getSubmissionView(sessionToken, controller.signal);
+                if (!active || !ensureCurrentSession(sessionToken)) return;
+                if (!view.submission || (currentTeamCode && view.team?.teamCode !== currentTeamCode)) {
+                    setTeamSubmission(null);
+                    return;
                 }
-            } finally {
-                checking = false;
+                const trackName = view.submission.trackName
+                    || view.tracks.find(track => track.id === view.submission?.receipt.trackId)?.name
+                    || view.submission.receipt.trackId;
+                setTeamSubmission({
+                    trackName,
+                    status: view.submission.receipt.status,
+                    links: view.submission.links,
+                });
+            } catch {
+                if (active && !controller.signal.aborted && ensureCurrentSession(sessionToken)) {
+                    setTeamSubmission(null);
+                }
             }
         };
 
-        void checkSubmissionAvailability();
-        window.addEventListener("focus", checkSubmissionAvailability);
+        void loadSubmissionSummary();
+        window.addEventListener("focus", loadSubmissionSummary);
         return () => {
             active = false;
             controller.abort();
-            window.removeEventListener("focus", checkSubmissionAvailability);
+            window.removeEventListener("focus", loadSubmissionSummary);
         };
-    }, [currentView, isAuthenticated]);
+    }, [currentView, isAuthenticated, currentTeamId, currentTeamCode, submissionsOpenFlag]);
 
     const handleTeamCreated = (newTeam: Team) => {
         setTeam(newTeam);
@@ -335,14 +354,6 @@ export default function DashboardPage() {
                                     >
                                         Rulebook 📖
                                     </button>
-                                    {submissionAvailable && (
-                                        <button
-                                            className={styles.submissionButton}
-                                            onClick={() => router.push("/dashboard/submission")}
-                                        >
-                                            Project Submission →
-                                        </button>
-                                    )}
                                     <button
                                         className={styles.guideButton}
                                         onClick={() => setShowTeamGuide(true)}
@@ -374,60 +385,74 @@ export default function DashboardPage() {
                                                 </span>
                                             </div>
 
-                                            <div className={styles.teamMetaItem}>
+                                            <div className={`${styles.teamMetaItem} ${styles.teamMetaCodeItem}`}>
                                                 <span className={styles.label}>
                                                     Team Code
                                                 </span>
-                                                <span className={styles.value}>
+                                                <span className={`${styles.value} ${styles.teamCodeValue}`}>
                                                     {team.teamCode || 'N/A'}
                                                 </span>
                                             </div>
 
-                                            <div className={styles.teamMetaItem}>
-                                                <span className={styles.label}>
-                                                    Members
-                                                </span>
-                                                <span className={styles.value}>
-                                                    {team.members.length} / {MAX_TEAM_SIZE}{!!capacity?.pending && ` · ${capacity.pending} pending`}
-                                                </span>
-                                            </div>
+                                            <TeamSizeIndicator
+                                                memberCount={team.members.length}
+                                                pendingCount={capacity?.pending ?? 0}
+                                            />
                                         </div>
 
-                                        {((canInvite && !isInviting) || (user.isTeamLeader && teamsOpen)) && (
-                                            <div className={styles.teamActionButtons}>
-                                                {canInvite && !isInviting && (
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setIsInviting(true)}
-                                                        className={styles.inviteButton}
+                                        {teamSubmission && (
+                                            <section className={styles.submissionSummaryCard} aria-label="Team submission status">
+                                                <div className={styles.submissionSummaryHeader}>
+                                                    <h2 className={styles.sectionHeading}>
+                                                        {teamSubmission.status === "SUBMITTED" ? "Project Submission" : "Confirmed Track"}
+                                                    </h2>
+                                                    <span
+                                                        className={
+                                                            teamSubmission.status === "SUBMITTED"
+                                                                ? styles.submissionBadgeSubmitted
+                                                                : styles.submissionBadgeSelected
+                                                        }
                                                     >
-                                                        Invite Member
-                                                    </button>
-                                                )}
-
-                                                {user.isTeamLeader && teamsOpen && (
-                                                    <button
-                                                        type="button"
-                                                        onClick={event => requestConfirmation(event.currentTarget, {
-                                                            title: 'Delete team?',
-                                                            description: `Deleting ${team.name} permanently disbands the team and removes all members.`,
-                                                            confirmLabel: 'Delete team',
-                                                            destructive: true,
-                                                            onConfirm: handleDeleteTeam,
+                                                        {teamSubmission.status === "SUBMITTED" ? "Submitted · Locked" : "Track Confirmed"}
+                                                    </span>
+                                                </div>
+                                                <div className={styles.submissionTrackRow}>
+                                                    <span className={styles.label}>Selected Track</span>
+                                                    <span className={styles.value}>{teamSubmission.trackName}</span>
+                                                </div>
+                                                {teamSubmission.status === "SUBMITTED" && teamSubmission.links ? (
+                                                    <div className={styles.submissionLinksList}>
+                                                        {linkFields.map(field => {
+                                                            const url = teamSubmission.links?.[field.key] || "";
+                                                            const valid = Boolean(url && !validateLink(field.key, url));
+                                                            return (
+                                                                <div key={field.key} className={styles.submissionLinkRow}>
+                                                                    <span className={styles.label}>{field.label}</span>
+                                                                    {valid ? (
+                                                                        <a
+                                                                            href={url}
+                                                                            target="_blank"
+                                                                            rel="noopener noreferrer"
+                                                                            className={styles.submissionLinkValue}
+                                                                            title={url}
+                                                                        >
+                                                                            {url} ↗
+                                                                        </a>
+                                                                    ) : (
+                                                                        <span className={styles.submissionLinkEmpty}>{url || "—"}</span>
+                                                                    )}
+                                                                </div>
+                                                            );
                                                         })}
-                                                        className={styles.deleteTeamButton}
-                                                        disabled={isDeletingTeam}
-                                                    >
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                                            <polyline points="3 6 5 6 21 6" />
-                                                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-                                                            <path d="M10 11v6M14 11v6" />
-                                                            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
-                                                        </svg>
-                                                        {isDeletingTeam ? 'Deleting...' : 'Delete Team'}
-                                                    </button>
+                                                    </div>
+                                                ) : (
+                                                    <p className={styles.submissionSummaryNote}>
+                                                        {status?.finalSubmissionsOpen
+                                                            ? "Final project submissions are open via the Submissions link in the navbar."
+                                                            : "Final project links haven’t been submitted yet. Submissions will open in the navbar when announced."}
+                                                    </p>
                                                 )}
-                                            </div>
+                                            </section>
                                         )}
 
                                         {deleteError && <p role="alert" className={styles.actionError}>{deleteError}</p>}
@@ -445,6 +470,15 @@ export default function DashboardPage() {
                                                 <>
                                                     <div className={styles.rosterHeader}>
                                                         <h2 className={styles.sectionHeading}>Team Roster</h2>
+                                                        {canInvite && !isInviting && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => setIsInviting(true)}
+                                                                className={styles.inviteButton}
+                                                            >
+                                                                Invite Member
+                                                            </button>
+                                                        )}
                                                     </div>
                                                     <TeamStatus
                                                         team={team}
@@ -509,6 +543,29 @@ export default function DashboardPage() {
                                 )}
 
                                 <div className={styles.footerZone}>
+                                    {team && user.isTeamLeader && teamsOpen && (
+                                        <button
+                                            type="button"
+                                            onClick={event => requestConfirmation(event.currentTarget, {
+                                                title: 'Delete team?',
+                                                description: `Deleting ${team.name} permanently disbands the team and removes all members.`,
+                                                confirmLabel: 'Delete team',
+                                                destructive: true,
+                                                onConfirm: handleDeleteTeam,
+                                            })}
+                                            className={styles.deleteTeamButton}
+                                            disabled={isDeletingTeam}
+                                        >
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                                <polyline points="3 6 5 6 21 6" />
+                                                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                                                <path d="M10 11v6M14 11v6" />
+                                                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                                            </svg>
+                                            {isDeletingTeam ? 'Deleting...' : 'Delete Team'}
+                                        </button>
+                                    )}
+
                                     <button
                                         className={styles.navButton}
                                         onClick={() => {

@@ -5,7 +5,7 @@ import styles from "./AboutSection.module.scss";
 const highlights = [
   { value: "48", label: "HOURS", position: styles.hours },
   { value: "150+", label: "UNIVERSITIES", position: styles.universities },
-  { value: "2000+", label: "HACKERS", position: styles.hackers },
+  { value: "2400+", label: "PARTICIPANTS", position: styles.participants },
   { value: "20", label: "STATES", position: styles.states },
   { value: "₹5L+", label: "2026 PRIZE POOL", position: styles.prizePool },
   { value: "13", label: "2026 TRACKS & SPONSORS", position: styles.tracks },
