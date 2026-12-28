@@ -193,7 +193,7 @@ export default function RegistrationForm({ userId, onSubmit, loading, error }: P
                         {deviceInput("phoneNumber", "Phone Number", "tel", true, { maxLength: 15, inputMode: "tel", autoComplete: "tel", placeholder: "e.g. 9876543210" })}
 
                         <div className={styles.choiceLine}>
-                            <span className={styles.deviceLabel}>WhatsApp Number Same as Phone Number</span>
+                            <span className={styles.deviceLabel}>WhatsApp number same as phone number</span>
                             <div className={styles.choiceGroup}>
                                 <button
                                     type="button"

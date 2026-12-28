@@ -1,64 +1,64 @@
-import { RegistrationData } from '@/types';
+import type { RegistrationData } from '@/types';
 
 export interface ValidationErrors {
     [key: string]: string;
 }
 
+const NAME_PATTERN = /^[\p{L}\p{M} .’'-]+$/u;
+const GENERAL_TEXT_PATTERN = /^[\p{L}\p{M} .,’'&()/+-]+$/u;
+
 const TEXT_FIELD_RULES: Record<
     'fullName' | 'college' | 'degree' | 'branch' | 'city' | 'state' | 'country',
-    { label: string; min: number; max: number; pattern: RegExp; requireLetter?: boolean; hint: string }
+    { label: string; min: number; max: number; pattern: RegExp; errorMessage: string }
 > = {
     fullName: {
         label: 'Full name',
         min: 2,
         max: 100,
-        pattern: /^[\p{L}][\p{L}\s.'-]*$/u,
-        hint: 'use letters, spaces, dots, hyphens, or apostrophes',
+        pattern: NAME_PATTERN,
+        errorMessage: 'Use letters, spaces, periods, apostrophes or hyphens for your name.',
     },
     college: {
         label: 'College',
         min: 2,
         max: 150,
-        pattern: /^[\p{L}\d][\p{L}\d\s.,'&()/-]*$/u,
-        requireLetter: true,
-        hint: 'include letters and avoid unsupported symbols',
+        pattern: GENERAL_TEXT_PATTERN,
+        errorMessage: 'College must contain letters. Use no numbers or unsupported symbols.',
     },
     degree: {
         label: 'Degree',
         min: 2,
         max: 80,
-        pattern: /^[\p{L}\d][\p{L}\d\s.,'&()/-]*$/u,
-        requireLetter: true,
-        hint: 'include letters and avoid unsupported symbols',
+        pattern: GENERAL_TEXT_PATTERN,
+        errorMessage: 'Degree must contain letters. Use no numbers or unsupported symbols.',
     },
     branch: {
         label: 'Branch',
         min: 2,
         max: 100,
-        pattern: /^[\p{L}\d][\p{L}\d\s.,'&()/+-]*$/u,
-        requireLetter: true,
-        hint: 'include letters and avoid unsupported symbols',
+        pattern: GENERAL_TEXT_PATTERN,
+        errorMessage: 'Branch must contain letters. Use no numbers or unsupported symbols.',
     },
     city: {
         label: 'City',
         min: 2,
         max: 80,
-        pattern: /^[\p{L}][\p{L}\s.'-]*$/u,
-        hint: 'use letters, spaces, dots, hyphens, or apostrophes',
+        pattern: GENERAL_TEXT_PATTERN,
+        errorMessage: 'City must contain letters. Use no numbers or unsupported symbols.',
     },
     state: {
         label: 'State',
         min: 2,
         max: 80,
-        pattern: /^[\p{L}][\p{L}\s.'-]*$/u,
-        hint: 'use letters, spaces, dots, hyphens, or apostrophes',
+        pattern: GENERAL_TEXT_PATTERN,
+        errorMessage: 'State must contain letters. Use no numbers or unsupported symbols.',
     },
     country: {
         label: 'Country',
         min: 2,
         max: 80,
-        pattern: /^[\p{L}][\p{L}\s.'-]*$/u,
-        hint: 'use letters, spaces, dots, hyphens, or apostrophes',
+        pattern: GENERAL_TEXT_PATTERN,
+        errorMessage: 'Country must contain letters. Use no numbers or unsupported symbols.',
     },
 };
 
@@ -77,8 +77,8 @@ function validateTextField(
     if (value.length < rule.min || value.length > rule.max) {
         return `${rule.label} must be between ${rule.min} and ${rule.max} characters`;
     }
-    if ((rule.requireLetter && !/\p{L}/u.test(value)) || !rule.pattern.test(value)) {
-        return `${rule.label} is invalid (${rule.hint})`;
+    if (!/\p{L}/u.test(value) || !rule.pattern.test(value)) {
+        return rule.errorMessage;
     }
     return undefined;
 }
