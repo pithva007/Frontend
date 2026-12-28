@@ -112,7 +112,7 @@ $dashboard-font: $font-family-base;
 
 .subtitle {
   font-family: $dashboard-font;
-  font-size: 0.875rem;
+  font-size: 1.075rem;
   font-weight: 400;
   line-height: 1.45;
   color: #94a3b8;
@@ -121,7 +121,7 @@ $dashboard-font: $font-family-base;
 
 .sectionHeading {
   font-family: $dashboard-font;
-  font-size: 1.25rem;
+  font-size: 1.45rem;
   font-weight: 600;
   line-height: 1.3;
   color: #f1f5f9;
@@ -130,7 +130,7 @@ $dashboard-font: $font-family-base;
 
 .label {
   font-family: $dashboard-font;
-  font-size: 0.8125rem;
+  font-size: 1rem;
   font-weight: 500;
   line-height: 1.35;
   letter-spacing: 0.04em;
@@ -140,7 +140,7 @@ $dashboard-font: $font-family-base;
 
 .value {
   font-family: $dashboard-font;
-  font-size: 1.125rem;
+  font-size: 1.325rem;
   font-weight: 600;
   line-height: 1.35;
   color: #f8fafc;
@@ -185,7 +185,7 @@ $dashboard-font: $font-family-base;
   padding: 0.5rem 0.875rem;
   min-height: 2.5rem;
   font-family: $dashboard-font;
-  font-size: 0.875rem;
+  font-size: 1.075rem;
   font-weight: 600;
   line-height: 1.25;
   color: #e2e8f0;
@@ -355,7 +355,7 @@ $dashboard-font: $font-family-base;
   padding: 0.25rem 0.65rem;
   border-radius: 999px;
   font-family: $dashboard-font;
-  font-size: 0.8rem;
+  font-size: 0.975rem;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -382,7 +382,7 @@ $dashboard-font: $font-family-base;
 .submissionSummaryNote {
   margin: 0;
   font-family: $dashboard-font;
-  font-size: 0.9rem;
+  font-size: 1.075rem;
   color: #cbd5e1;
   line-height: 1.4;
 }
@@ -408,7 +408,7 @@ $dashboard-font: $font-family-base;
 
 .submissionLinkValue {
   font-family: $dashboard-font;
-  font-size: 0.9rem;
+  font-size: 1.075rem;
   color: #93c5fd;
   text-decoration: underline;
   overflow-wrap: anywhere;
@@ -420,7 +420,7 @@ $dashboard-font: $font-family-base;
 
 .submissionLinkEmpty {
   font-family: $dashboard-font;
-  font-size: 0.9rem;
+  font-size: 1.075rem;
   color: #94a3b8;
 }
 
@@ -498,7 +498,7 @@ $dashboard-font: $font-family-base;
   border: 1px solid #3b82f6;
   padding: 0.45rem 0.95rem;
   min-height: 2.35rem;
-  font-size: 0.9rem;
+  font-size: 1.075rem;
 
   &:hover:not(:disabled) {
     background-color: #1d4ed8;
@@ -509,7 +509,7 @@ $dashboard-font: $font-family-base;
     width: auto;
     min-height: 2.25rem;
     padding: 0.4rem 0.85rem;
-    font-size: 0.875rem;
+    font-size: 1.025rem;
   }
 }
 
@@ -519,7 +519,7 @@ $dashboard-font: $font-family-base;
   border: 1px solid rgba(239, 68, 68, 0.4);
   padding: 0.45rem 0.9rem;
   min-height: 2.35rem;
-  font-size: 0.875rem;
+  font-size: 1.075rem;
 
   svg {
     flex-shrink: 0;
@@ -560,7 +560,7 @@ $dashboard-font: $font-family-base;
 
 .emptyStateMessage {
   font-family: $dashboard-font;
-  font-size: 0.875rem;
+  font-size: 1.075rem;
   font-weight: 500;
   line-height: 1.5;
   color: #cbd5e1;
@@ -575,7 +575,7 @@ $dashboard-font: $font-family-base;
   border: 1px solid rgba(239, 68, 68, 0.35);
   border-radius: 0.75rem;
   color: #fca5a5;
-  font-size: 0.9375rem;
+  font-size: 1.125rem;
   font-weight: 500;
   line-height: 1.45;
   text-align: center;
@@ -599,7 +599,7 @@ $dashboard-font: $font-family-base;
   padding: 0.625rem 1rem;
   border-radius: 0.625rem;
   font-family: $dashboard-font;
-  font-size: 1rem;
+  font-size: 1.175rem;
   font-weight: 600;
   line-height: 1.25;
   cursor: pointer;
@@ -665,7 +665,7 @@ $dashboard-font: $font-family-base;
   justify-content: center;
 
   font-family: $dashboard-font;
-  font-size: 1rem;
+  font-size: 1.175rem;
   font-weight: 600;
   line-height: 1.25;
   color: #cbd5e1;

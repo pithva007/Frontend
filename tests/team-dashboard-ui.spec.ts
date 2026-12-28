@@ -111,7 +111,7 @@ test('Team Dashboard displays unified legacy Gaegu typography, action separation
         };
     });
     expect(fontAudit.h1Size).toBe('32px');
-    expect(fontAudit.emailSize).toBe('14px');
+    expect(fontAudit.emailSize).toBe('17.2px');
     expect(fontAudit.emailFont).not.toContain('monospace');
     expect(fontAudit.badgeFont).toContain('gaegu');
 

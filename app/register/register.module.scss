@@ -104,7 +104,7 @@
 
 .tagline {
   font-family: $font-family-base;
-  font-size: 1.1rem;
+  font-size: 1.275rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   color: #94a3b8;
@@ -112,7 +112,7 @@
   margin-top: 0.5rem;
 
   @media (max-width: 768px) {
-    font-size: 1rem;
+    font-size: 1.175rem;
     margin-bottom: 1.5rem;
   }
 }
@@ -141,7 +141,7 @@
 /* -------------------------------------------------- */
 
 .helperText {
-  font-size: 0.95rem;
+  font-size: 1.125rem;
   color: #475569;
   margin-bottom: 1.4rem;
 }
@@ -149,13 +149,13 @@
 /* -------------------------------------------------- */
 
 .disclaimer {
-  font-size: 0.7rem;
+  font-size: 0.925rem;
   color: #6b7280;
   margin-top: 0.75rem;
   font-style: italic;
 
   @media (max-width: 768px) {
-    font-size: 0.75rem;
+    font-size: 0.95rem;
     color: #4b5563; // Darker for better contrast
     word-break: break-word;
     overflow-wrap: break-word;
@@ -186,7 +186,7 @@
 
   p {
     font-family: $font-family-base;
-    font-size: 1.05rem;
+    font-size: 1.225rem;
     color: #e2e8f0;
     margin: 0;
     line-height: 1.4;
@@ -204,7 +204,7 @@
     }
 
     p {
-      font-size: 0.95rem;
+      font-size: 1.125rem;
     }
   }
 }
@@ -221,7 +221,7 @@
 
 .proceedText {
   font-family: $font-family-base;
-  font-size: 1.1rem;
+  font-size: 1.275rem;
   font-weight: 600;
   color: #4b5563;
   margin: 0;
@@ -239,7 +239,7 @@
   border: 2.5px solid #f1f5f9;
   border-radius: 12px;
   font-family: $font-family-base;
-  font-size: 1.2rem;
+  font-size: 1.375rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -264,7 +264,7 @@
 
   @media (max-width: 768px) {
     padding: 0.9rem 1.75rem;
-    font-size: 1.1rem;
+    font-size: 1.275rem;
 
     svg {
       width: 22px;
@@ -281,7 +281,7 @@
   border: 1.5px solid #475569;
   border-radius: 8px;
   font-family: $font-family-base;
-  font-size: 1rem;
+  font-size: 1.175rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -294,7 +294,7 @@
 
   @media (max-width: 768px) {
     padding: 0.5rem 1.25rem;
-    font-size: 0.95rem;
+    font-size: 1.125rem;
   }
 }
 
@@ -317,7 +317,7 @@
 
   span {
     font-family: $font-family-base;
-    font-size: 1rem;
+    font-size: 1.175rem;
     font-weight: 600;
     line-height: 1.4;
   }
@@ -333,7 +333,7 @@
     }
 
     span {
-      font-size: 0.95rem;
+      font-size: 1.125rem;
     }
   }
 }
